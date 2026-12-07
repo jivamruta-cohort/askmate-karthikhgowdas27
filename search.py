@@ -11,13 +11,18 @@ from catalogue import clean_code
 STOPWORDS = {"a", "an", "the", "do", "does", "you", "have", "has", "is", "are", "there", "any", "for", "with", "i", "me",
              "my", "want", "need", "please", "show", "what", "which", "of", "in", "to", "and", "or", "sell", "price",
              "cost", "how", "much", "it", "your", "get", "can", "available"}
-SYNONYMS = {}
+SYNONYMS = {"commode": "toilet", "commodes": "toilet", "wc": "toilet", "toilets": "toilet", "faucet": "tap", "faucets": "tap", "taps": "tap", "basins": "basin", "sinks": "sink"}
 CODE = re.compile(r"\b([A-Za-z]{2,5})\s*-?\s*(\d{3})\b")
 
 
 def words(text):
     """The words in a question or a product, ready to compare."""
-    return text.lower().split()
+    text = text.lower()
+    for bit in [" by ", " x "]:
+        text = text.replace(bit, "x")
+    for ch in "?!.,()":
+        text = text.replace(ch, " ")
+    return [w for w in text.split() if w not in STOPWORDS]
 
 
 def meaning(word):
@@ -38,7 +43,7 @@ def product_words(product):
 
 def score(asked, product):
     """How many of the customer's words describe this product."""
-    return 0
+    return len(set(asked) & product_words(product))
 
 
 def codes_in(question):
@@ -49,7 +54,18 @@ def codes_in(question):
 def find(question, products):
     """The codes of the products the customer means, cheapest first. Right now: only exact product codes."""
     wanted = codes_in(question)
-    return [p["code"] for p in products if p["code"] in wanted]
+    if wanted:
+        return [p["code"] for p in products if p["code"] in wanted]
+    asked = [meaning(w) for w in words(question)]
+    best = max((score(asked, p) for p in products), default=0)
+    if best == 0:
+        return []
+    matches = [p for p in products if score(asked, p) == best]
+    matches.sort(key=lambda p: p["price"])
+    codes = [p["code"] for p in matches]
+    if "cheapest" in asked:
+        codes = codes[:1]
+    return codes
 
 
 def decide(found):
