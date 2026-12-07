@@ -18,12 +18,16 @@ def tidy(text):
 def clean_price(text):
     """'₹ 11,500' and 'Rs. 9900/-' must both become a whole number of rupees, like 11500."""
     text = tidy(text)
-    return int(text) if text.isdigit() else 0
+    for bit in ["₹", "Rs.", "Rs", "/-", ","]:
+        text = text.replace(bit, "")
+    return int(float(text)) if text else 0
 
 
 def clean_code(text):
     """'opc-180', 'OPC180' and ' OPC 180 ' must all become 'OPC 180'."""
-    return tidy(text)
+    text = tidy(text).upper().replace("-", "").replace(" ", "")
+    letters = text.rstrip("0123456789")
+    return (letters + " " + text[len(letters):]).strip()
 
 
 def product_from(row):
@@ -43,4 +47,14 @@ def load_catalogue(path=RAW):
     """Every product in the file, cleaned."""
     with open(path, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    return [product_from(row) for row in rows]
+        products = []
+    seen = set()
+    for row in rows:
+        if not clean_code(row["code"]):
+            continue
+        product = product_from(row)
+        if product["code"] in seen:
+            continue
+        seen.add(product["code"])
+        products.append(product)
+    return products
