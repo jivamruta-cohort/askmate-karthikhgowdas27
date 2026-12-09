@@ -1,0 +1,144 @@
+{
+  "code": "s3-4-measure",
+  "title": "Sprint 3, task 4: Measure the whole catalogue",
+  "where": "Engineers do not guess what to fix next. They measure, read every miss, and fix the one that hurts customers most.",
+  "watch": [
+    "eval_full.py",
+    "results.md"
+  ],
+  "next": "Go back to the portal. After your checks, your mentor reviews this one.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "Is it still good with 224 products?",
+      "body": "With 35 products, AskMate got every test question right. With the whole catalogue it is harder: more names look alike, and some cards had no price, so those products are not really for sale.<br><code>data/gold_full.json</code> has 40 new test questions about the whole catalogue: real products, typos, and things HomeShine does not sell. In this task you measure, read every miss, and say what you would fix first. Your mentor reads it."
+    },
+    {
+      "id": "group",
+      "kind": "write",
+      "title": "Group the misses",
+      "pass": "examples",
+      "file": "eval_full.py",
+      "at": 19,
+      "body": "<b>The problem.</b> A list of misses is easier to understand in groups. If most misses wanted an honest no, the problem is that AskMate says no too rarely.",
+      "ask": "Make <code>group_misses</code> count the missed questions by what each one wanted: answer, ask or refuse.",
+      "gets": "the results from <code>run</code>. Each one has <code>[\"want\"][\"action\"]</code> and <code>[\"right\"]</code>",
+      "gives": "<code>{\"answer\": 1, \"ask\": 0, \"refuse\": 4}</code>",
+      "approach": [
+        "Start with a dictionary of the three actions, each 0.",
+        "Go through the results. Skip the ones that are right.",
+        "For a miss, add 1 to the count of the action it wanted: <code>r[\"want\"][\"action\"]</code>.",
+        "Return the dictionary."
+      ],
+      "where": "<code>eval_full.py</code>, the function <code>group_misses</code>. Leave the rest alone.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Counting things into groups is a dictionary whose values go up by 1.",
+        "Start a dictionary with the three actions as keys, each worth 0. In the loop, skip the right ones, and add 1 to the wanted action's count.",
+        "Nearly there:  groups[r[\"want\"][\"____\"]] += 1"
+      ],
+      "answer": {
+        "code": "def group_misses(results):\n    \"\"\"How many test questions AskMate missed, by what each one wanted, like {\"answer\": 1, \"ask\": 0, \"refuse\": 4}.\"\"\"\n    groups = {\"answer\": 0, \"ask\": 0, \"refuse\": 0}\n    for r in results:\n        if not r[\"right\"]:\n            groups[r[\"want\"][\"action\"]] += 1\n    return groups",
+        "why": "Each miss adds one to the group of what it wanted. Starting every group at 0 means a group with no misses still shows, as 0, which is good news worth seeing."
+      },
+      "well_done": "Now you can see where AskMate goes wrong, at a glance.",
+      "examples": {
+        "call": "eval_full:group_misses",
+        "cases": [
+          {
+            "show": "two refuse misses, one answer miss, one right",
+            "args": [
+              [
+                {
+                  "want": {
+                    "action": "refuse"
+                  },
+                  "right": false
+                },
+                {
+                  "want": {
+                    "action": "refuse"
+                  },
+                  "right": false
+                },
+                {
+                  "want": {
+                    "action": "answer"
+                  },
+                  "right": false
+                },
+                {
+                  "want": {
+                    "action": "ask"
+                  },
+                  "right": true
+                }
+              ]
+            ],
+            "want": {
+              "answer": 1,
+              "ask": 0,
+              "refuse": 2
+            }
+          },
+          {
+            "show": "nothing missed",
+            "args": [
+              [
+                {
+                  "want": {
+                    "action": "answer"
+                  },
+                  "right": true
+                }
+              ]
+            ],
+            "want": {
+              "answer": 0,
+              "ask": 0,
+              "refuse": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "run",
+      "kind": "say",
+      "title": "Measure and read every miss",
+      "body": "Type the command below. It asks all 40 questions and writes <code>results.md</code>, with your numbers and every miss.<br>Open <code>results.md</code> and read the misses. Look for the pattern. Which miss would hurt a customer most? A confident wrong answer is worse than a which-one question.",
+      "cmd": "python eval_full.py"
+    },
+    {
+      "id": "write-up",
+      "kind": "say",
+      "title": "Say what you would fix next",
+      "body": "At the end of <code>results.md</code>, under <b>What I would fix next</b>, replace the line in brackets with two sentences of your own:<br>1. Which miss matters most to a customer, and why.<br>2. How you would fix it.<br>You do not have to fix it now. Saying it clearly, with your numbers, is what your mentor reviews. Running <code>python eval_full.py</code> again keeps your sentences."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your results",
+      "body": "Commit <code>results.md</code> too. Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Measure AskMate on the whole catalogue\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
