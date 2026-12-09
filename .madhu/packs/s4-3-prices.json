@@ -1,0 +1,84 @@
+{
+  "code": "s4-3-prices",
+  "title": "Sprint 4, task 3: New prices while the app runs",
+  "where": "Prices change. A product that has to be restarted to learn a new price is not ready for a real shop.",
+  "watch": [
+    "prices.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "prices:load_with_updates",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "The owner's new price list",
+      "body": "HomeShine's owner raised two prices and added two new products. Her list is in <code>data/price_update.csv</code>: open it. The code <code>opc-190</code> is written badly, on purpose: lists from people always are.<br>The newest price always wins. A code AskMate does not know yet is a new product."
+    },
+    {
+      "id": "line-up",
+      "kind": "talk",
+      "title": "Customers ask about the new prices",
+      "body": "<b>Do this.</b> Click the button. Today AskMate still says the old prices, and does not know the new products."
+    },
+    {
+      "id": "apply",
+      "kind": "write",
+      "title": "Apply the price list",
+      "file": "prices.py",
+      "at": 20,
+      "goal": 10,
+      "body": "<b>The problem.</b> <code>apply_update</code> gives the products back unchanged.",
+      "ask": "Make <code>apply_update</code> give the new price to a product it knows, and add a product it does not know.",
+      "gets": "the products, and the price list's rows, like <code>{\"code\": \"opc-190\", \"name\": \"Nova\", \"category\": \"One piece toilet\", \"price\": \"13500\"}</code>",
+      "gives": "a new list of products with the update applied. The old list must not change: copy each product first.",
+      "approach": [
+        "Copy the products: <code>[dict(p) for p in products]</code>. Then make a dictionary of code to product, from the copies.",
+        "For each row, clean its code with <code>clean_code</code> from Sprint 1.",
+        "If the code is known, set that product's <code>price</code> to <code>int(row[\"price\"])</code>.",
+        "If not, make a new product from the row (code, name, category, size, features, an empty colour, and the price as a number), add it to the list and to the dictionary. Return the list."
+      ],
+      "where": "<code>prices.py</code>, the function <code>apply_update</code>.",
+      "done": "all 10 customers are happy.",
+      "hints": [
+        "Two kinds of row: a code you know, and a new code.",
+        "Prices in a CSV are text: int() them. Codes in the list are messy: clean_code() them.",
+        "Nearly there:  if code in by_code: by_code[code][\"price\"] = int(row[\"____\"])"
+      ],
+      "answer": {
+        "code": "def apply_update(products, rows):\n    \"\"\"The products with the update applied: a known code gets its new price, and a new code becomes a new product.\"\"\"\n    updated = [dict(p) for p in products]\n    by_code = {p[\"code\"]: p for p in updated}\n    for row in rows:\n        code = clean_code(row[\"code\"])\n        if code in by_code:\n            by_code[code][\"price\"] = int(row[\"price\"])\n        else:\n            new = {\"code\": code, \"name\": row[\"name\"], \"category\": row[\"category\"], \"size\": row.get(\"size\", \"\"),\n                   \"features\": row.get(\"features\", \"\"), \"colour\": \"\", \"price\": int(row[\"price\"])}\n            updated.append(new)\n            by_code[code] = new\n    return updated",
+        "why": "Copying first means the old list stays as it was, so a bad update can never half-change it. The dictionary finds a product by its code at once, and clean_code makes opc-190 match the way codes are written everywhere else."
+      },
+      "well_done": "New prices work at once."
+    },
+    {
+      "id": "live",
+      "kind": "say",
+      "title": "Send a price list to your running app",
+      "body": "Your app takes a price list on <code>/owner/prices</code>, with your owner token from Sprint 2. With your app running on port 8001, type the command below in your second terminal (put your token after <code>x-admin-token:</code>). Then ask the chat about Nova.",
+      "cmd": "curl -X POST -H \"x-admin-token: YOUR_TOKEN\" --data-binary @data/price_update.csv http://127.0.0.1:8001/owner/prices"
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Apply the owner's new prices while the app runs\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
