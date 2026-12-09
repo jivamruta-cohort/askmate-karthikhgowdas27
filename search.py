@@ -50,13 +50,22 @@ def codes_in(question):
     """Product codes typed in a question, cleaned the same way as the list: 'opc-180' gives ['OPC 180']."""
     return [clean_code(letters + " " + digits) for letters, digits in CODE.findall(question)]
 
+def budget(asked):
+    """The number after 'under' or 'below', like 6000 in 'toilet under 6000'. None if there is no budget."""
+    for i, word in enumerate(asked[:-1]):
+        if word in ("under", "below") and asked[i + 1].isdigit():
+            return int(asked[i + 1])
+    return None
 
 def find(question, products):
     """The codes of the products the customer means, cheapest first. Right now: only exact product codes."""
+    from typos import fix_typos, vocabulary
     wanted = codes_in(question)
     if wanted:
         return [p["code"] for p in products if p["code"] in wanted]
-    asked = [meaning(w) for w in words(question)]
+    asked = fix_typos([meaning(w) for w in words(question)], vocabulary(products))
+    limit = budget(asked)
+    asked = [w for w in asked if w not in ("under", "below") and not w.isdigit()]
     best = max((score(asked, p) for p in products), default=0)
     if best == 0:
         return []

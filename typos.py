@@ -19,4 +19,11 @@ def vocabulary(products):
 
 def fix_typos(asked, vocab):
     """Each word that is not in vocab is replaced by its closest word in vocab, if one is close enough."""
-    return asked
+    fixed = []
+    for word in asked:
+        if word in vocab or word in KEEP or word.isdigit():
+            fixed.append(word)
+            continue
+        close = difflib.get_close_matches(word, vocab, n=1, cutoff=0.8)
+        fixed.append(close[0] if close else word)
+    return fixed
