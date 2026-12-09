@@ -1,0 +1,141 @@
+{
+  "code": "s4-2-memory",
+  "title": "Sprint 4, task 2: Follow-up questions",
+  "where": "Real conversations have follow-ups. Remembering the last answer is the start of every chat assistant's memory.",
+  "watch": [
+    "memory.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:converse",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "line-up",
+      "kind": "talk",
+      "title": "Customers who ask a second question",
+      "body": "People talk in conversations. They ask <i>18 by 14 basin</i>, then <i>the cheaper one</i>. AskMate forgets the first question, so the second makes no sense to it.<br>Each customer below asks two questions, written with a <code>|</code> between them.<br><b>Do this.</b> Click the button."
+    },
+    {
+      "id": "follow",
+      "kind": "write",
+      "title": "Use the products from before",
+      "file": "memory.py",
+      "at": 20,
+      "goal": 11,
+      "body": "<b>The problem.</b> <code>follow_up</code> always uses the products found in the new question, so <i>the cheaper one</i> finds the wrong things. <code>answer.py</code> already remembers each conversation's last products and passes them in as <code>before</code>.",
+      "ask": "Make <code>follow_up</code> use the products from before when the question is a follow-up, and the cheapest of them for <i>the cheaper one</i>.",
+      "gets": "the question, the codes found in it, the codes from the last answer (<code>before</code>), and all products",
+      "gives": "a list of codes: for <code>\"the cheaper one\"</code> after two basins, only the cheaper basin, like <code>[\"WBSN 277\"]</code>",
+      "approach": [
+        "A follow-up uses one of the phrases in <code>FOLLOW_UPS</code>. If there is nothing from before, or no follow-up phrase, return <code>codes</code> unchanged.",
+        "For a cheaper or cheapest question, make a dictionary of code to price from <code>products</code>, and return a list with the code from <code>before</code> that has the lowest price. <code>min(before, key=...)</code> does it.",
+        "For any other follow-up, like <i>is it in stock</i>, return <code>before</code>."
+      ],
+      "where": "<code>memory.py</code>, the function <code>follow_up</code>. Leave <code>remember</code> and <code>last</code> alone.",
+      "done": "all 11 customers are happy.",
+      "hints": [
+        "Three cases: not a follow-up, a cheaper follow-up, any other follow-up.",
+        "Check any(...) over FOLLOW_UPS on the small-letter question. For prices, make a dictionary from each product's code to its price, so min() can use it as its key.",
+        "Nearly there:  return [min(before, key=lambda c: price.get(c, ____))]"
+      ],
+      "answer": {
+        "code": "def follow_up(question, codes, before, products):\n    \"\"\"The products this question is about: the ones found in it, or, for a follow-up, the ones from before.\"\"\"\n    q = question.lower()\n    if not before or not any(phrase in q for phrase in FOLLOW_UPS):\n        return codes\n    if \"cheaper\" in q or \"cheapest\" in q:\n        price = {p[\"code\"]: p[\"price\"] for p in products}\n        return [min(before, key=lambda c: price.get(c, 0))]\n    return before",
+        "why": "A follow-up has no products of its own: it points back. min with a key picks the code whose price is lowest. Anything that is not a follow-up keeps its own products, so a new question always starts fresh."
+      },
+      "examples": {
+        "call": "memory:follow_up",
+        "cases": [
+          {
+            "show": "\"the cheaper one\" after A and B",
+            "args": [
+              "the cheaper one",
+              [
+                "X"
+              ],
+              [
+                "A",
+                "B"
+              ],
+              [
+                {
+                  "code": "A",
+                  "price": 1350
+                },
+                {
+                  "code": "B",
+                  "price": 1250
+                }
+              ]
+            ],
+            "want": [
+              "B"
+            ]
+          },
+          {
+            "show": "\"is it in stock in Salem?\" after A",
+            "args": [
+              "is it in stock in Salem?",
+              [],
+              [
+                "A"
+              ],
+              [
+                {
+                  "code": "A",
+                  "price": 1350
+                }
+              ]
+            ],
+            "want": [
+              "A"
+            ]
+          },
+          {
+            "show": "\"Glory toilet\": a new question",
+            "args": [
+              "Glory toilet",
+              [
+                "C"
+              ],
+              [
+                "A"
+              ],
+              [
+                {
+                  "code": "A",
+                  "price": 1350
+                }
+              ]
+            ],
+            "want": [
+              "C"
+            ]
+          }
+        ]
+      },
+      "well_done": "AskMate follows a conversation now."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Understand follow-up questions\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
