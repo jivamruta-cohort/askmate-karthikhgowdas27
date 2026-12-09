@@ -1,0 +1,186 @@
+{
+  "code": "s4-4-tools",
+  "title": "Sprint 4, task 4: Let the AI use a tool",
+  "where": "Tool calling is how AI assistants book tickets, check orders and look up stock. It is the core of AI agents.",
+  "watch": [
+    "tools.py"
+  ],
+  "next": "Go back to the portal. After your checks, your mentor reviews this one.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "An AI that asks your code for help",
+      "body": "An AI cannot know HomeShine's stock: it was never told. Modern AIs can do something better than guess: they can <b>ask your code</b>. You describe a tool, like check_stock, and when a customer asks about stock, the AI answers with a request: <i>please run check_stock for OPC 118 at Salem</i>. Your code runs it and gives the AI the real number.<br>Your code still decides what is true: the AI only asks. In this task you build the tool's description, and read the AI's request."
+    },
+    {
+      "id": "describe",
+      "kind": "write",
+      "title": "Describe the stock tool",
+      "pass": "examples",
+      "file": "tools.py",
+      "at": 7,
+      "body": "<b>The problem.</b> The AI needs a description of the tool, in a fixed shape that Groq, Gemini and OpenAI all understand.",
+      "ask": "Make <code>stock_tool</code> return the description of a tool called <code>check_stock</code>, with two inputs: code and branch.",
+      "gets": "nothing",
+      "gives": "the dictionary shown in the Try it table's last column",
+      "approach": [
+        "The outside: <code>{\"type\": \"function\", \"function\": {...}}</code>.",
+        "Inside <code>function</code>: a <code>name</code> (check_stock), a <code>description</code> the AI reads to decide when to use it, and <code>parameters</code>.",
+        "<code>parameters</code> says what the tool needs: an object with two string properties, code and branch, and both <code>required</code>.",
+        "Copy the shape from the table, carefully: the AI is strict about it."
+      ],
+      "where": "<code>tools.py</code>, the function <code>stock_tool</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "It is only a dictionary, nested a few levels. Build it from the outside in.",
+        "Inside \"parameters\": {\"type\": \"object\", \"properties\": {\"code\": {\"type\": \"string\"}, \"branch\": {\"type\": \"string\"}}, \"required\": [...]}",
+        "Nearly there: the description is \"How many of a product a HomeShine branch has in stock.\" and required is [\"code\", \"____\"]"
+      ],
+      "answer": {
+        "code": "def stock_tool():\n    \"\"\"The description of the stock tool, in the shape every OpenAI-style AI understands.\"\"\"\n    return {\"type\": \"function\", \"function\": {\n        \"name\": \"check_stock\",\n        \"description\": \"How many of a product a HomeShine branch has in stock.\",\n        \"parameters\": {\"type\": \"object\", \"properties\": {\"code\": {\"type\": \"string\"}, \"branch\": {\"type\": \"string\"}}, \"required\": [\"code\", \"branch\"]}}}",
+        "why": "This shape is called a JSON schema. The AI reads the description to decide when the tool helps, and the parameters to know exactly what to ask for."
+      },
+      "examples": {
+        "call": "tools:stock_tool",
+        "cases": [
+          {
+            "show": "stock_tool()",
+            "args": [],
+            "want": {
+              "type": "function",
+              "function": {
+                "name": "check_stock",
+                "description": "How many of a product a HomeShine branch has in stock.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "branch": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "branch"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "well_done": "The AI knows the tool exists, and what it needs."
+    },
+    {
+      "id": "read",
+      "kind": "write",
+      "title": "Read the AI's request",
+      "pass": "examples",
+      "file": "tools.py",
+      "at": 12,
+      "body": "<b>The problem.</b> When the AI wants a tool, its answer has no sentence. Instead, the message has <code>tool_calls</code>, and the inputs come as JSON text.",
+      "ask": "Make <code>read_tool_call</code> give back the tool the AI asked for and its inputs, or None if it asked for nothing.",
+      "gets": "the AI's answer, like Sprint 1's, but with <code>[\"choices\"][0][\"message\"][\"tool_calls\"]</code>",
+      "gives": "<code>{\"name\": \"check_stock\", \"args\": {\"code\": \"OPC 118\", \"branch\": \"Salem\"}}</code>, or <code>None</code>",
+      "approach": [
+        "Go into <code>data[\"choices\"][0][\"message\"]</code>, like in Sprint 1.",
+        "Take its <code>tool_calls</code> with <code>.get(\"tool_calls\")</code>: a plain answer has none. No calls: return None.",
+        "Take the first call's <code>[\"function\"]</code>. Its <code>name</code> is the tool. Its <code>arguments</code> is JSON <b>text</b>: <code>json.loads</code> turns it into a dictionary.",
+        "Return the name and the dictionary."
+      ],
+      "where": "<code>tools.py</code>, the function <code>read_tool_call</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Same path into the answer as read_reply in Sprint 1, then tool_calls instead of content.",
+        "Go into data, choices, item 0, message. Use .get for tool_calls, because a plain answer has none, and treat None as an empty list.",
+        "Nearly there:  return {\"name\": call[\"name\"], \"args\": json.loads(call[\"____\"])}"
+      ],
+      "answer": {
+        "code": "def read_tool_call(data):\n    \"\"\"The tool the AI asked for, as {\"name\": ..., \"args\": {...}}, or None if it did not ask for one.\"\"\"\n    import json\n\n    calls = data[\"choices\"][0][\"message\"].get(\"tool_calls\") or []\n    if not calls:\n        return None\n    call = calls[0][\"function\"]\n    return {\"name\": call[\"name\"], \"args\": json.loads(call[\"arguments\"])}",
+        "why": "get gives None when there are no tool calls, and or [] turns that into an empty list. The AI sends the inputs as text, so json.loads turns them into a dictionary your code can use."
+      },
+      "examples": {
+        "call": "tools:read_tool_call",
+        "cases": [
+          {
+            "show": "the AI asks for check_stock",
+            "args": [
+              {
+                "choices": [
+                  {
+                    "message": {
+                      "tool_calls": [
+                        {
+                          "function": {
+                            "name": "check_stock",
+                            "arguments": "{\"code\": \"OPC 118\", \"branch\": \"Salem\"}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "want": {
+              "name": "check_stock",
+              "args": {
+                "code": "OPC 118",
+                "branch": "Salem"
+              }
+            }
+          },
+          {
+            "show": "a plain answer",
+            "args": [
+              {
+                "choices": [
+                  {
+                    "message": {
+                      "content": "Hello"
+                    }
+                  }
+                ]
+              }
+            ],
+            "want": null
+          }
+        ]
+      },
+      "well_done": "You can read an AI's tool request."
+    },
+    {
+      "id": "next",
+      "kind": "say",
+      "title": "How it all fits",
+      "body": "Your two functions are the two ends of tool calling. Your <code>stock_tool()</code> goes in the AI request's <code>tools</code> list. When the AI answers with a tool call, your <code>read_tool_call</code> reads it, and your own <code>stock.quantity</code> gives the real number. AskMate already answers stock questions with code, so this is ready for the next feature that needs it. Your mentor reviews this task."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Describe a stock tool and read the AI's tool calls\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
