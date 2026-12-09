@@ -1,0 +1,109 @@
+[
+ {
+  "name": "Anil",
+  "ask": "PRI 108",
+  "wanted": "The Prime single lever basin mixer, ₹6,080",
+  "want": {
+   "must": [
+    "6,080"
+   ],
+   "action": "answer",
+   "products": [
+    "PRI 108"
+   ]
+  }
+ },
+ {
+  "name": "Bhavna",
+  "ask": "Do you have the Glory toilet?",
+  "wanted": "Glory, ₹14,000",
+  "want": {
+   "must": [
+    "14,000"
+   ],
+   "action": "answer",
+   "products": [
+    "OPC 118"
+   ]
+  }
+ },
+ {
+  "name": "Chetan",
+  "ask": "Plato kitchen sink",
+  "wanted": "Plato, ₹2,350: its code is in the card's text, not its title",
+  "want": {
+   "must": [
+    "2,350"
+   ],
+   "action": "answer",
+   "products": [
+    "SSKS 129"
+   ]
+  }
+ },
+ {
+  "name": "Dhanya",
+  "ask": "spout with button attachment",
+  "wanted": "Which one? The two spouts with a button: their cards say Bu?on, with lost letters",
+  "want": {
+   "action": "ask",
+   "products": [
+    "PRI 110",
+    "FLO 114"
+   ]
+  }
+ },
+ {
+  "name": "Eshwar",
+  "ask": "LEO PAN",
+  "wanted": "Leo pan, ₹4,245: the total, the first price with a ₹",
+  "want": {
+   "must": [
+    "4,245"
+   ],
+   "action": "answer",
+   "products": [
+    "ORP 123"
+   ]
+  }
+ },
+ {
+  "name": "Farah",
+  "ask": "SSKS 157",
+  "wanted": "Swade, ₹6,250",
+  "want": {
+   "must": [
+    "6,250"
+   ],
+   "action": "answer",
+   "products": [
+    "SSKS 157"
+   ]
+  }
+ },
+ {
+  "name": "Gowri",
+  "ask": "Sara Matt sink",
+  "wanted": "Sara Matt, ₹3,000",
+  "want": {
+   "must": [
+    "3,000"
+   ],
+   "action": "answer",
+   "products": [
+    "HMKS 103"
+   ]
+  }
+ },
+ {
+  "name": "Harish",
+  "ask": "Do you sell paint?",
+  "wanted": "An honest no",
+  "want": {
+   "must": [
+    "sorry"
+   ],
+   "action": "refuse"
+  }
+ }
+]
