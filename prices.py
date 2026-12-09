@@ -19,7 +19,19 @@ def read_rows(text):
 
 def apply_update(products, rows):
     """The products with the update applied: a known code gets its new price, and a new code becomes a new product."""
-    return products
+    updated = [dict(p) for p in products]
+    by_code = {p["code"]: p for p in updated}
+    for row in rows:
+        code = clean_code(row["code"])
+        price = int(str(row["price"]).replace(",", ""))
+        if code in by_code:
+            by_code[code]["price"] = price
+        else:
+            new = {"code": code, "name": row.get("name") or "", "category": row.get("category") or "",
+                   "size": row.get("size") or "", "features": row.get("features") or "", "colour": "", "price": price}
+            updated.append(new)
+            by_code[code] = new
+    return updated
 
 
 def load_with_updates():
