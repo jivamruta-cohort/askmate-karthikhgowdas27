@@ -1,0 +1,167 @@
+{
+  "code": "s5-2-cache",
+  "title": "Sprint 5, task 2: Save your free AI calls",
+  "where": "Caching is how every large service stays fast and cheap: never compute the same answer twice.",
+  "watch": [
+    "cache.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "The same question, again and again",
+      "body": "Customers ask the same things all day: <i>Do you have Glory?</i> Each time, AskMate asks the real AI to word the same reply, and your free key allows only about 1,000 calls a day.<br>A <b>cache</b> remembers each sentence the AI wrote, for an hour. The second customer gets it at once, with no AI call. This task fills in <code>cache.py</code>: <code>answer.py</code> already uses it."
+    },
+    {
+      "id": "key",
+      "kind": "write",
+      "title": "The same question, one key",
+      "pass": "examples",
+      "file": "cache.py",
+      "at": 12,
+      "body": "<b>The problem.</b> <code>Do you have Glory?</code> and <code>do you have glory</code> are the same question, but different text, so the cache would not see that.",
+      "ask": "Make <code>key_for</code> give the same key for the same question, however it is typed.",
+      "gets": "a question, like <code>\"Do you have Glory?\"</code>",
+      "gives": "<code>\"do you have glory\"</code>",
+      "approach": [
+        "Small letters.",
+        "Replace each of <code>? ! . ,</code> with a space.",
+        "Split into words and join them with one space: that removes extra spaces too.",
+        "Return it."
+      ],
+      "where": "<code>cache.py</code>, the function <code>key_for</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Like your words function in Sprint 1, but you keep every word and join them back.",
+        "lower(), a loop of replace, then \" \".join(text.split()).",
+        "Nearly there:  return \" \".join(text.____())"
+      ],
+      "answer": {
+        "code": "def key_for(question):\n    \"\"\"The same question, however it is typed, gives the same key: 'Do you have Glory?' and 'do you have glory' match.\"\"\"\n    text = question.lower()\n    for mark in \"?!.,\":\n        text = text.replace(mark, \" \")\n    return \" \".join(text.split())",
+        "why": "Capitals, punctuation and extra spaces do not change what a customer means, so they are removed. Two ways of typing the same question then give one key, and the saved sentence is found."
+      },
+      "examples": {
+        "call": "cache:key_for",
+        "cases": [
+          {
+            "args": [
+              "Do you have Glory?"
+            ],
+            "want": "do you have glory"
+          },
+          {
+            "args": [
+              "  do you have   GLORY "
+            ],
+            "want": "do you have glory"
+          },
+          {
+            "args": [
+              "Glory, please!"
+            ],
+            "want": "glory please"
+          }
+        ]
+      },
+      "well_done": "Repeated questions share one key."
+    },
+    {
+      "id": "fresh",
+      "kind": "write",
+      "title": "Fresh for one hour",
+      "pass": "examples",
+      "file": "cache.py",
+      "at": 17,
+      "body": "<b>The problem.</b> <code>fresh</code> always says False, so nothing saved is ever used. A saved sentence should be used for one hour (<code>TTL</code>, 3600 seconds), then written fresh.",
+      "ask": "Make <code>fresh</code> say True while a saved sentence is younger than ttl seconds.",
+      "gets": "when it was saved, the time now (both in seconds), and ttl",
+      "gives": "<code>True</code> or <code>False</code>",
+      "approach": [
+        "Its age is <code>now - saved_at</code>.",
+        "It is fresh while its age is less than <code>ttl</code>.",
+        "Return that comparison."
+      ],
+      "where": "<code>cache.py</code>, the function <code>fresh</code>. <code>get</code> and <code>put</code> already use it.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "One subtraction and one comparison.",
+        "The age is now - saved_at.",
+        "Nearly there:  return now - saved_at < ____"
+      ],
+      "answer": {
+        "code": "def fresh(saved_at, now, ttl=TTL):\n    \"\"\"True while a saved sentence is younger than ttl seconds.\"\"\"\n    return now - saved_at < ttl",
+        "why": "The time is passed in, instead of read inside, so the function can be tested with any time. Exactly one hour is no longer fresh, which is why it is less than, not less than or equal."
+      },
+      "examples": {
+        "call": "cache:fresh",
+        "cases": [
+          {
+            "show": "saved 10 seconds ago",
+            "args": [
+              1000,
+              1010
+            ],
+            "want": true
+          },
+          {
+            "show": "saved 59 minutes ago",
+            "args": [
+              1000,
+              4540
+            ],
+            "want": true
+          },
+          {
+            "show": "saved exactly 1 hour ago",
+            "args": [
+              1000,
+              4600
+            ],
+            "want": false
+          },
+          {
+            "show": "saved 2 hours ago, ttl 10 minutes",
+            "args": [
+              1000,
+              8200,
+              600
+            ],
+            "want": false
+          }
+        ]
+      },
+      "well_done": "Saved sentences are used for an hour, then refreshed."
+    },
+    {
+      "id": "see",
+      "kind": "say",
+      "title": "See it work",
+      "body": "With a key in <code>.env</code>, run <code>python try_ai.py \"Do you have Glory?\"</code> twice in the same run of your app: in the chat, ask the same question twice. The second reply's model is <code>cache</code>, and it comes back at once. Without a key, AskMate uses its own sentences, which are never cached: they cost nothing."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Cache the AI's sentences\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
