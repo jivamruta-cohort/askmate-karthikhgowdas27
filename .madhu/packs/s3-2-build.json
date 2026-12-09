@@ -1,0 +1,163 @@
+{
+  "code": "s3-2-build",
+  "title": "Sprint 3, task 2: Every product once, with its real name",
+  "where": "Duplicates and bad names are the most common problems in real product data. Every e-commerce team cleans them.",
+  "watch": [
+    "pipeline.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "line-up",
+      "kind": "talk",
+      "title": "Names with codes in them, and products twice",
+      "body": "AskMate now knows the whole catalogue, but it says <i>\"Did you mean Orbit - Tcb 103 or Orbit - Tcb 103?\"</i>. The catalogue prints some codes on two cards, and the names still have their codes in them.<br><b>Do this.</b> Click the button and read who is unhappy."
+    },
+    {
+      "id": "name",
+      "kind": "write",
+      "title": "Give every product its real name",
+      "pass": "examples",
+      "file": "pipeline.py",
+      "at": 44,
+      "body": "<b>The problem.</b> <code>name_of</code> uses the whole title, so <code>AMAZE - OPC 109</code> is named \"Amaze - Opc 109\". A tap's title is only its code, like <code>PRI 101</code>: its name is in the lines under the price.",
+      "ask": "Make <code>name_of</code> give a product's real name, without its code.",
+      "gets": "a card, like <code>{\"title\": \"PRI 101\", \"text\": \"₹ 2170\\nPillar Cock\"}</code>",
+      "gives": "<code>\"Pillar Cock\"</code>. For <code>AMAZE - OPC 109</code> it gives <code>\"Amaze\"</code>.",
+      "approach": [
+        "Take the part of the title before <code>\" - \"</code>: <code>split(\" - \")[0]</code>. Remove <code>Model No.</code> if it is there, and strip the spaces.",
+        "If what is left is only a code (<code>CODE.fullmatch(title)</code> is true), the name is in the text instead.",
+        "Then keep the text's lines that have no ₹, are not just a number (a page number), and are not the word Price. Join them with spaces.",
+        "Finally run it through your <code>fix_text</code>, and make it Title Case with <code>.title()</code>."
+      ],
+      "where": "<code>pipeline.py</code>, the function <code>name_of</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Two kinds of card: a title with a name in it, and a title that is only a code.",
+        "For a code-only title, split the text into lines with split(\"\\n\") and keep the right ones with a list comprehension.",
+        "Nearly there:  lines = [line for line in card[\"text\"].split(\"\\n\") if \"₹\" not in line and not line.strip().isdigit() and line.strip() != \"Price\"]  , then  title = \" \".join(____)"
+      ],
+      "answer": {
+        "code": "def name_of(card):\n    \"\"\"'AMAZE - OPC 109' gives 'Amaze'. A title that is only a code, like a tap's 'PRI 101', has its name in the lines\n    under the price instead: 'Pillar Cock'. A line that is only a number is a page number, not part of the name.\"\"\"\n    title = card[\"title\"].split(\" - \")[0].replace(\"Model No.\", \"\").strip()\n    if CODE.fullmatch(title):\n        lines = [line for line in card[\"text\"].split(\"\\n\") if \"₹\" not in line and not line.strip().isdigit() and line.strip() != \"Price\"]\n        title = \" \".join(lines)\n    return fix_text(title).title()",
+        "why": "Most titles are name - code, so the part before the dash is the name. A code-only title means the name is in the card's text, after the price. Page numbers and the word Price are left out, and fix_text puts back any lost letters."
+      },
+      "well_done": "Every product has a name a customer would use.",
+      "examples": {
+        "call": "pipeline:name_of",
+        "cases": [
+          {
+            "show": "AMAZE - OPC 109",
+            "args": [
+              {
+                "title": "AMAZE - OPC 109",
+                "text": "Size: 675x340x650mm"
+              }
+            ],
+            "want": "Amaze"
+          },
+          {
+            "show": "PRI 101, name under the price",
+            "args": [
+              {
+                "title": "PRI 101",
+                "text": "₹ 2170\nPillar Cock"
+              }
+            ],
+            "want": "Pillar Cock"
+          },
+          {
+            "show": "AQU 114, a name on two lines",
+            "args": [
+              {
+                "title": "AQU 114",
+                "text": "₹ 1520\n2 Way Angular Stop Cock\nwith Wall Flange"
+              }
+            ],
+            "want": "2 Way Angular Stop Cock With Wall Flange"
+          },
+          {
+            "show": "LEO PAN - ORP 123",
+            "args": [
+              {
+                "title": "LEO PAN - ORP 123",
+                "text": "White"
+              }
+            ],
+            "want": "Leo Pan"
+          },
+          {
+            "show": "FLO 113, with a page number",
+            "args": [
+              {
+                "title": "FLO 113",
+                "text": "₹ 1200\nBath Tub Spout\n26"
+              }
+            ],
+            "want": "Bath Tub Spout"
+          }
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "kind": "write",
+      "file": "pipeline.py",
+      "at": 69,
+      "goal": 14,
+      "title": "Every product once, and a reason for every reject",
+      "body": "<b>The problem.</b> <code>build</code> keeps every card that becomes a product, so a code printed on two cards is two products. And a rejected card disappears without a word, so nobody can check why.",
+      "ask": "Make <code>build</code> keep each product code once, and return a list of rejected cards with the reason for each.",
+      "gets": "all the cards from <code>data/cards.json</code>",
+      "gives": "two lists: the products, and the rejects, like <code>{\"card\": \"card-045\", \"title\": \"ORBIT - TCB 103\", \"why\": \"same code as Pinnace\"}</code>",
+      "approach": [
+        "Start three things: an empty products list, an empty rejects list, and an empty dictionary <code>seen</code> of code to name.",
+        "For each card, call <code>to_product(card)</code>. It gives a product and an empty reason, or None and the reason.",
+        "If the product's code is already in <code>seen</code>, it is a repeat: make it None, with the reason <code>same code as</code> and the first product's name.",
+        "A None goes to rejects with its card id, title and reason. Otherwise remember its code in <code>seen</code> and add it to products. Return both lists."
+      ],
+      "where": "<code>pipeline.py</code>, the function <code>build</code>. Leave <code>to_product</code> alone: it uses your functions.",
+      "done": "all 14 customers are happy. Then run <code>python pipeline.py</code> to read every reject's reason.",
+      "hints": [
+        "The first card with a code wins. You need to remember the codes you have kept, and the name that goes with each.",
+        "seen is a dictionary: its keys are the codes kept so far, and each value is that product's name. A repeat is a code already among its keys.",
+        "Nearly there:  rejects.append({\"card\": card[\"id\"], \"title\": card[\"title\"], \"why\": ____})"
+      ],
+      "answer": {
+        "code": "def build(cards):\n    \"\"\"(products, rejects). A code seen before is a repeat: the first card wins, and the repeat is rejected with a reason.\"\"\"\n    products, rejects, seen = [], [], {}\n    for card in cards:\n        product, why = to_product(card)\n        if product and product[\"code\"] in seen:\n            product, why = None, f\"same code as {seen[product['code']]}\"\n        if product is None:\n            rejects.append({\"card\": card[\"id\"], \"title\": card[\"title\"], \"why\": why})\n            continue\n        seen[product[\"code\"]] = product[\"name\"]\n        products.append(product)\n    return products, rejects",
+        "why": "A dictionary of code to name answers two questions at once: have I seen this code, and which product had it first. Every rejected card is kept with its reason, so anyone can check that nothing good was thrown away."
+      },
+      "well_done": "One clean catalogue: every product once, every reject explained."
+    },
+    {
+      "id": "run",
+      "kind": "say",
+      "title": "Read every reject",
+      "body": "Type the command below. Read the reasons. Two basins share the code TCB 103 in the real catalogue, and one diverter is printed on three pages. Tell HomeShine's owner about the shared code: that is a mistake in her catalogue, and only she can fix it.",
+      "cmd": "python pipeline.py"
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Every product once, with its real name\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}

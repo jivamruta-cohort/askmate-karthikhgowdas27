@@ -51,7 +51,12 @@ def price_of(card):
 def name_of(card):
     """'AMAZE - OPC 109' gives 'Amaze'. A title that is only a code, like a tap's 'PRI 101', has its name in the lines
     under the price instead: 'Pillar Cock'. A line that is only a number is a page number, not part of the name."""
-    return card["title"].title()
+    title = card["title"].split(" - ")[0].replace("Model No.", "").strip()
+    if CODE.fullmatch(title):
+        lines = [line.strip() for line in card.get("text", "").split("\n")]
+        title = " ".join(line for line in lines
+                         if line and "₹" not in line and not line.isdigit() and line != "Price")
+    return fix_text(title).title()
 
 
 def to_product(card):
@@ -78,7 +83,17 @@ def to_product(card):
 def build(cards):
     """(products, rejects). A code seen before is a repeat: the first card wins, and the repeat is rejected with a reason."""
     products = [p for p, _why in map(to_product, cards) if p]
-    return products, []
+    products, rejects, seen = [], [], {}
+    for card in cards:
+        product, why = to_product(card)
+        if product and product["code"] in seen:
+            product, why = None, "same code as " + seen[product["code"]]
+        if product is None:
+            rejects.append({"card": card["id"], "title": card["title"], "why": why})
+        else:
+            seen[product["code"]] = product["name"]
+            products.append(product)
+    return products, rejects
 
 
 def main():
