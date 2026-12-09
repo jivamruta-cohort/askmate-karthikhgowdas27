@@ -1,0 +1,269 @@
+[
+ {
+  "q": "Glory toilet",
+  "action": "answer",
+  "products": [
+   "OPC 118"
+  ]
+ },
+ {
+  "q": "Do you have Vista?",
+  "action": "answer",
+  "products": [
+   "OPC 177"
+  ]
+ },
+ {
+  "q": "Luna wall hung toilet",
+  "action": "answer",
+  "products": [
+   "WPAN 136"
+  ]
+ },
+ {
+  "q": "Elena",
+  "action": "answer",
+  "products": [
+   "WPAN 139"
+  ]
+ },
+ {
+  "q": "Helix wall hung",
+  "action": "answer",
+  "products": [
+   "WPAN 141"
+  ]
+ },
+ {
+  "q": "Atlas one piece",
+  "action": "answer",
+  "products": [
+   "OPC 187"
+  ]
+ },
+ {
+  "q": "Kidz toilet",
+  "action": "answer",
+  "products": [
+   "OPC 181"
+  ]
+ },
+ {
+  "q": "Slick premium",
+  "action": "answer",
+  "products": [
+   "EWC 115"
+  ]
+ },
+ {
+  "q": "Delta basin",
+  "action": "answer",
+  "products": [
+   "WBSN 291"
+  ]
+ },
+ {
+  "q": "Croma",
+  "action": "answer",
+  "products": [
+   "UCB 101"
+  ]
+ },
+ {
+  "q": "Sopie table top basin",
+  "action": "answer",
+  "products": [
+   "TTB 136"
+  ]
+ },
+ {
+  "q": "Victoria basin",
+  "action": "answer",
+  "products": [
+   "TTB 174"
+  ]
+ },
+ {
+  "q": "Jupiter wash basin",
+  "action": "answer",
+  "products": [
+   "WBSN 293"
+  ]
+ },
+ {
+  "q": "Lava corner basin",
+  "action": "answer",
+  "products": [
+   "WBSN 131"
+  ]
+ },
+ {
+  "q": "Leo pan",
+  "action": "answer",
+  "products": [
+   "ORP 123"
+  ]
+ },
+ {
+  "q": "Swade kitchen sink",
+  "action": "answer",
+  "products": [
+   "SSKS 157"
+  ]
+ },
+ {
+  "q": "Joy hand made sink",
+  "action": "answer",
+  "products": [
+   "HMKS 109"
+  ]
+ },
+ {
+  "q": "Sara black sink",
+  "action": "answer",
+  "products": [
+   "HMKS 105"
+  ]
+ },
+ {
+  "q": "Kimo quartz sink",
+  "action": "answer",
+  "products": [
+   "QKS 106"
+  ]
+ },
+ {
+  "q": "Aqua angle cock",
+  "action": "answer",
+  "products": [
+   "AQU 103"
+  ]
+ },
+ {
+  "q": "Medi bib cock",
+  "action": "answer",
+  "products": [
+   "MED 102"
+  ]
+ },
+ {
+  "q": "PRI 108",
+  "action": "answer",
+  "products": [
+   "PRI 108"
+  ]
+ },
+ {
+  "q": "wpan-136",
+  "action": "answer",
+  "products": [
+   "WPAN 136"
+  ]
+ },
+ {
+  "q": "opc180",
+  "action": "answer",
+  "products": [
+   "OPC 180"
+  ]
+ },
+ {
+  "q": "glanzza",
+  "action": "answer",
+  "products": [
+   "OPC 186"
+  ]
+ },
+ {
+  "q": "cheapest kitchen sink",
+  "action": "answer",
+  "products": [
+   "SSKS 124"
+  ]
+ },
+ {
+  "q": "soft close seat cover",
+  "action": "answer",
+  "products": [
+   "SCVR 143"
+  ]
+ },
+ {
+  "q": "Orissa pan",
+  "action": "ask",
+  "products": [
+   "ORP 108",
+   "ORP 109"
+  ]
+ },
+ {
+  "q": "Crown bib cock",
+  "action": "ask",
+  "products": [
+   "CRN 102"
+  ]
+ },
+ {
+  "q": "washing machine bib cock",
+  "action": "ask",
+  "products": [
+   "MFL 112",
+   "AQU 110"
+  ]
+ },
+ {
+  "q": "rimless toilet under 10000",
+  "action": "ask",
+  "products": [
+   "WPAN 131",
+   "WPAN 133"
+  ]
+ },
+ {
+  "q": "pillar cok",
+  "action": "ask",
+  "products": [
+   "DEL 101"
+  ]
+ },
+ {
+  "q": "Do you sell tiles?",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "paint",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "geyser",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "kitchen chimney",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "water purifier",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "Do you sell mirrors?",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "Casa urinal",
+  "action": "refuse",
+  "products": []
+ },
+ {
+  "q": "ultra concealed tank",
+  "action": "refuse",
+  "products": []
+ }
+]
