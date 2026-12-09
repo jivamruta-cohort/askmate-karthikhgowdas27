@@ -1,0 +1,248 @@
+[
+ {
+  "name": "Anil",
+  "ask": "PRI 108",
+  "wanted": "The Prime single lever basin mixer, ₹6,080",
+  "want": {
+   "must": [
+    "6,080"
+   ],
+   "action": "answer",
+   "products": [
+    "PRI 108"
+   ]
+  }
+ },
+ {
+  "name": "Bhavna",
+  "ask": "Do you have the Glory toilet?",
+  "wanted": "Glory, ₹14,000",
+  "want": {
+   "must": [
+    "14,000"
+   ],
+   "action": "answer",
+   "products": [
+    "OPC 118"
+   ]
+  }
+ },
+ {
+  "name": "Chetan",
+  "ask": "Plato kitchen sink",
+  "wanted": "Plato, ₹2,350: its code is in the card's text, not its title",
+  "want": {
+   "must": [
+    "2,350"
+   ],
+   "action": "answer",
+   "products": [
+    "SSKS 129"
+   ]
+  }
+ },
+ {
+  "name": "Dhanya",
+  "ask": "spout with button attachment",
+  "wanted": "Which one? The two spouts with a button: their cards say Bu?on, with lost letters",
+  "want": {
+   "action": "ask",
+   "products": [
+    "PRI 110",
+    "FLO 114"
+   ]
+  }
+ },
+ {
+  "name": "Eshwar",
+  "ask": "LEO PAN",
+  "wanted": "Leo pan, ₹4,245: the total, the first price with a ₹",
+  "want": {
+   "must": [
+    "4,245"
+   ],
+   "action": "answer",
+   "products": [
+    "ORP 123"
+   ]
+  }
+ },
+ {
+  "name": "Farah",
+  "ask": "SSKS 157",
+  "wanted": "Swade, ₹6,250",
+  "want": {
+   "must": [
+    "6,250"
+   ],
+   "action": "answer",
+   "products": [
+    "SSKS 157"
+   ]
+  }
+ },
+ {
+  "name": "Gowri",
+  "ask": "Sara Matt sink",
+  "wanted": "Sara Matt, ₹3,000",
+  "want": {
+   "must": [
+    "3,000"
+   ],
+   "action": "answer",
+   "products": [
+    "HMKS 103"
+   ]
+  }
+ },
+ {
+  "name": "Harish",
+  "ask": "Do you sell paint?",
+  "wanted": "An honest no",
+  "want": {
+   "must": [
+    "sorry"
+   ],
+   "action": "refuse"
+  }
+ },
+ {
+  "name": "Irfan",
+  "ask": "TCB 103",
+  "wanted": "One product: two cards print TCB 103, and the first card wins",
+  "want": {
+   "action": "answer",
+   "products": [
+    "TCB 103"
+   ]
+  }
+ },
+ {
+  "name": "Jaya",
+  "ask": "DIV 101",
+  "wanted": "One diverter: the catalogue prints DIV 101 on three pages",
+  "want": {
+   "action": "answer",
+   "products": [
+    "DIV 101"
+   ]
+  }
+ },
+ {
+  "name": "Karthik",
+  "ask": "Crown pillar cock",
+  "wanted": "Which one, by real names: Crown Pillar Cock or Crown High Neck Pillar Cock",
+  "want": {
+   "must": [
+    "Crown Pillar Cock"
+   ],
+   "action": "ask"
+  }
+ },
+ {
+  "name": "Latha",
+  "ask": "Prime angle cock",
+  "wanted": "The Prime Angle Cock, by its name",
+  "want": {
+   "must": [
+    "Prime Angle Cock"
+   ],
+   "action": "answer",
+   "products": [
+    "PRI 103"
+   ]
+  }
+ },
+ {
+  "name": "Manoj",
+  "ask": "Leo pan",
+  "wanted": "Its name is Leo Pan, without its code",
+  "want": {
+   "must": [
+    "the Leo Pan pan"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Neha",
+  "ask": "Glory",
+  "wanted": "Its name is Glory, without its code",
+  "want": {
+   "must": [
+    "the Glory one piece"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Pooja",
+  "ask": "glanzza toilet",
+  "wanted": "Glanza, even with the typo",
+  "want": {
+   "action": "answer",
+   "products": [
+    "OPC 186"
+   ]
+  }
+ },
+ {
+  "name": "Rahul",
+  "ask": "rimles toilet",
+  "wanted": "Which one, from the 13 rimless toilets",
+  "want": {
+   "must": [
+    "13 that match"
+   ],
+   "action": "ask"
+  }
+ },
+ {
+  "name": "Sneha",
+  "ask": "pilar cock",
+  "wanted": "Which one, from the 18 pillar cocks",
+  "want": {
+   "must": [
+    "18 that match"
+   ],
+   "action": "ask"
+  }
+ },
+ {
+  "name": "Tarun",
+  "ask": "platto sink",
+  "wanted": "Plato, even with the typo",
+  "want": {
+   "action": "answer",
+   "products": [
+    "SSKS 129"
+   ]
+  }
+ },
+ {
+  "name": "Usha",
+  "ask": "16 x 12 wash basin",
+  "wanted": "Cute: the size still finds it on the whole catalogue",
+  "want": {
+   "action": "answer",
+   "products": [
+    "WBSN 284"
+   ]
+  }
+ },
+ {
+  "name": "Varun",
+  "boss": true,
+  "ask": "toilet under 6000",
+  "wanted": "Toilets under ₹6,000, like Alitis: not under-counter basins",
+  "want": {
+   "must": [
+    "alitis"
+   ],
+   "never": [
+    "croma"
+   ],
+   "action": "ask"
+  }
+ }
+]

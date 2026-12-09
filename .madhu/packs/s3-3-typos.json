@@ -1,0 +1,221 @@
+{
+  "code": "s3-3-typos",
+  "title": "Sprint 3, task 3: Customers make typing mistakes",
+  "where": "Every search box you use corrects typos. With 224 products, AskMate needs to as well.",
+  "watch": [
+    "typos.py",
+    "search.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "line-up",
+      "kind": "talk",
+      "title": "Customers who type fast",
+      "body": "Customers type on a phone, fast: <code>glanzza</code>, <code>rimles</code>, <code>pilar</code>. AskMate does not know those words, so it gives a long list, or no answer at all.<br><b>Do this.</b> Click the button and read what each customer typed."
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Predict first",
+      "body": "<code>difflib</code> is part of Python. <code>get_close_matches</code> finds the words in a list that look most like a word. What does this print?<br><code>difflib.get_close_matches(\"glanzza\", [\"glanza\", \"glory\", \"grace\"], n=1)</code>",
+      "options": [
+        "['glanza']",
+        "['glory']",
+        "[]"
+      ],
+      "answer": "['glanza']",
+      "run": "import difflib\nprint(difflib.get_close_matches('glanzza', ['glanza', 'glory', 'grace'], n=1))",
+      "explain": "glanzza and glanza share almost every letter, in order. That is what close means to difflib."
+    },
+    {
+      "id": "fix",
+      "kind": "write",
+      "title": "Correct a customer's typos",
+      "pass": "examples",
+      "file": "typos.py",
+      "at": 20,
+      "body": "<b>The problem.</b> A word with a typo matches nothing. It should become the real word it was meant to be, but only when it is close enough: a word AskMate does not sell must stay as it is, so AskMate can still say no.",
+      "ask": "Make <code>fix_typos</code> replace each unknown word with its closest product word, when one is close enough.",
+      "gets": "the customer's words, like <code>[\"glanzza\", \"toilet\"]</code>, and <code>vocab</code>, a set of every word that describes a product",
+      "gives": "<code>[\"glanza\", \"toilet\"]</code>. A word with nothing close, like <code>\"zzzz\"</code>, comes back unchanged.",
+      "approach": [
+        "Go through the words one by one, building a new list.",
+        "Keep a word as it is if it is already in <code>vocab</code>, in <code>KEEP</code> (words like cheapest), or a number (<code>word.isdigit()</code>).",
+        "Otherwise ask difflib: <code>difflib.get_close_matches(word, vocab, n=1, cutoff=0.8)</code>. cutoff 0.8 means at least 80 percent alike.",
+        "If it found one, add <code>close[0]</code>. If not, add the word unchanged. Return the new list."
+      ],
+      "where": "<code>typos.py</code>, the function <code>fix_typos</code>. <code>vocabulary</code> is given.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Three kinds of word: already right, never to be changed (KEEP and numbers), and the rest, which difflib looks at.",
+        "get_close_matches gives a list. It is empty when nothing is close enough, so check it before taking item 0.",
+        "Nearly there:  close = difflib.get_close_matches(word, vocab, n=1, cutoff=0.8)  , then  fixed.append(close[0] if close else ____)"
+      ],
+      "answer": {
+        "code": "def fix_typos(asked, vocab):\n    \"\"\"Each word that is not in vocab is replaced by its closest word in vocab, if one is close enough.\"\"\"\n    fixed = []\n    for word in asked:\n        if word in vocab or word in KEEP or word.isdigit():\n            fixed.append(word)\n            continue\n        close = difflib.get_close_matches(word, vocab, n=1, cutoff=0.8)\n        fixed.append(close[0] if close else word)\n    return fixed",
+        "why": "Known words, instructions and numbers are never touched, so a budget like 6000 stays 6000. Every other word gets its closest product word, but only if it is at least 80 percent alike. Anything less stays as it is, so AskMate can still say an honest no to paint."
+      },
+      "well_done": "Typos are corrected, and unknown words are left alone.",
+      "examples": {
+        "call": "typos:fix_typos",
+        "cases": [
+          {
+            "show": "[\"glanzza\", \"toilet\"]",
+            "args": [
+              [
+                "glanzza",
+                "toilet"
+              ],
+              [
+                "glanza",
+                "glory",
+                "toilet"
+              ]
+            ],
+            "want": [
+              "glanza",
+              "toilet"
+            ]
+          },
+          {
+            "show": "[\"rimles\", \"toilet\"]",
+            "args": [
+              [
+                "rimles",
+                "toilet"
+              ],
+              [
+                "rimless",
+                "toilet"
+              ]
+            ],
+            "want": [
+              "rimless",
+              "toilet"
+            ]
+          },
+          {
+            "show": "[\"cheapest\", \"under\", \"6000\"]",
+            "args": [
+              [
+                "cheapest",
+                "under",
+                "6000"
+              ],
+              [
+                "chest",
+                "undercounter"
+              ]
+            ],
+            "want": [
+              "cheapest",
+              "under",
+              "6000"
+            ]
+          },
+          {
+            "show": "[\"zzzz\"]: nothing close",
+            "args": [
+              [
+                "zzzz"
+              ],
+              [
+                "glanza",
+                "toilet"
+              ]
+            ],
+            "want": [
+              "zzzz"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "use",
+      "kind": "write",
+      "file": "search.py",
+      "at": 49,
+      "goal": 19,
+      "title": "Use it in find",
+      "body": "<b>The problem.</b> <code>fix_typos</code> works, but <code>find</code> does not use it yet.",
+      "ask": "In <code>find</code>, correct the customer's words with <code>fix_typos</code> before scoring the products.",
+      "gets": "the question and all the products, as before",
+      "gives": "the same as before, but <code>glanzza toilet</code> now finds the Glanza",
+      "approach": [
+        "Import inside <code>find</code>, on its own line: <code>from typos import fix_typos, vocabulary</code>. It must be inside the function, because typos.py imports search.py too.",
+        "Find the line where you make <code>asked</code> from the question's words.",
+        "Pass that list through <code>fix_typos</code>, with <code>vocabulary(products)</code> as the vocab.",
+        "Leave the rest of <code>find</code> as it is."
+      ],
+      "where": "<code>search.py</code>, inside your <code>find</code>, from Sprint 1.",
+      "done": "all 19 customers are happy.",
+      "hints": [
+        "One import and one change to the line that makes asked.",
+        "asked = fix_typos(the list you already make, vocabulary(products))",
+        "Nearly there:  asked = fix_typos([meaning(w) for w in words(question)], vocabulary(____))"
+      ],
+      "answer": {
+        "code": "def find(question, products):\n    \"\"\"The codes of the products the customer means, cheapest first.\"\"\"\n    wanted = codes_in(question)\n    if wanted:\n        return [p[\"code\"] for p in products if p[\"code\"] in wanted]\n    from typos import fix_typos, vocabulary   # inside find: typos.py imports search.py too\n\n    asked = fix_typos([meaning(w) for w in words(question)], vocabulary(products))\n    scores = {p[\"code\"]: score(asked, p) for p in products}\n    best = max(scores.values(), default=0)\n    if best == 0:\n        return []\n    found = sorted((p for p in products if scores[p[\"code\"]] == best), key=lambda p: p[\"price\"])\n    if \"cheapest\" in asked:\n        found = found[:1]\n    return [p[\"code\"] for p in found]",
+        "why": "The words are corrected before scoring, so a product is scored on what the customer meant. The import sits inside find because typos.py imports search.py: importing both at the top would make each wait for the other."
+      },
+      "well_done": "Typos no longer stop a customer."
+    },
+    {
+      "id": "budget",
+      "kind": "write",
+      "boss": true,
+      "file": "search.py",
+      "at": 49,
+      "goal": 20,
+      "title": "Boss Customer: under 6000 is a budget",
+      "body": "<b>A Boss Customer arrives.</b> Varun asks for a <code>toilet under 6000</code>. AskMate shows him <b>under counter basins</b>: the word under matched the category Under counter basin.",
+      "ask": "Treat <code>under 6000</code> as a budget: keep only products cheaper than 6000, and do not score the words under and 6000.",
+      "gets": "<code>\"toilet under 6000\"</code>",
+      "gives": "toilets cheaper than ₹6,000, like Alitis (<code>WPAN 130</code>), and no basins",
+      "approach": [
+        "Add a function <code>budget(asked)</code> that finds <code>under</code> or <code>below</code> followed by a number, and returns that number (or None). If you did Sprint 1's Stretch, you have it already.",
+        "In <code>find</code>, after correcting typos, save <code>limit = budget(asked)</code>.",
+        "Then remove the budget words from <code>asked</code>: keep the words that are not under or below, and are not numbers.",
+        "After sorting, if there is a limit, keep only the products whose price is below it."
+      ],
+      "where": "<code>search.py</code>: a new function <code>budget</code>, and your <code>find</code>.",
+      "done": "all 20 customers are happy.",
+      "hints": [
+        "The budget words did two jobs at once: they set a limit, and they were scored like product words. Keep the first job, stop the second.",
+        "budget needs each word together with the word after it: enumerate gives you each position, so you can look one word ahead. In find, a list comprehension drops the budget words.",
+        "Nearly there:  asked = [w for w in asked if w not in (\"under\", \"below\") and not w.____()]"
+      ],
+      "answer": {
+        "code": "def budget(asked):\n    \"\"\"'under 6000' or 'below 6000' gives 6000. No budget gives None.\"\"\"\n    for i, w in enumerate(asked[:-1]):\n        if w in (\"under\", \"below\") and asked[i + 1].isdigit():\n            return int(asked[i + 1])\n    return None\n\n\ndef find(question, products):\n    \"\"\"The codes of the products the customer means, cheapest first.\"\"\"\n    wanted = codes_in(question)\n    if wanted:\n        return [p[\"code\"] for p in products if p[\"code\"] in wanted]\n    from typos import fix_typos, vocabulary   # inside find: typos.py imports search.py too\n\n    asked = fix_typos([meaning(w) for w in words(question)], vocabulary(products))\n    limit = budget(asked)\n    asked = [w for w in asked if w not in (\"under\", \"below\") and not w.isdigit()]\n    scores = {p[\"code\"]: score(asked, p) for p in products}\n    best = max(scores.values(), default=0)\n    if best == 0:\n        return []\n    found = sorted((p for p in products if scores[p[\"code\"]] == best), key=lambda p: p[\"price\"])\n    if limit:\n        found = [p for p in found if p[\"price\"] < limit]\n    if \"cheapest\" in asked:\n        found = found[:1]\n    return [p[\"code\"] for p in found]",
+        "why": "The budget is read first, while under and 6000 are still in the list. Then they are removed, so they cannot match under counter basin. The limit is applied after scoring, to the best products only."
+      },
+      "well_done": "Varun sees toilets he can afford, and nothing else."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Correct typos and read budgets\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
