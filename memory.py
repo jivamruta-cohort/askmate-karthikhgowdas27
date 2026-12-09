@@ -17,4 +17,10 @@ def last(session):
 
 def follow_up(question, codes, before, products):
     """The products this question is about: the ones found in it, or, for a follow-up, the ones from before."""
-    return codes
+    q = question.lower()
+    if not before or not any(phrase in q for phrase in FOLLOW_UPS):
+        return codes
+    if "cheaper" in q or "cheapest" in q:
+        price = {p["code"]: p["price"] for p in products}
+        return [min(before, key=lambda c: price.get(c, float("inf")))]
+    return before
