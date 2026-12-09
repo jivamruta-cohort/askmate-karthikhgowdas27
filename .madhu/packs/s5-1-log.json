@@ -1,0 +1,196 @@
+{
+  "code": "s5-1-log",
+  "title": "Sprint 5, task 1: Write down every reply",
+  "where": "Every real service keeps logs. When something goes wrong at night, the log is how you find out what happened.",
+  "watch": [
+    "logbook.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "What happened while you slept?",
+      "body": "Your AskMate is public. People use it when you are asleep. Without a log you cannot answer simple questions: how many people asked today? How often did the real AI write the reply? How fast was it?<br>This task fills in <code>logbook.py</code>. <code>answer.py</code> already calls it after every reply, and the owner's page shows the summary."
+    },
+    {
+      "id": "entry",
+      "kind": "write",
+      "title": "One line of the log",
+      "pass": "examples",
+      "file": "logbook.py",
+      "at": 9,
+      "body": "<b>The problem.</b> <code>entry</code> gives an empty dictionary, so nothing useful is kept.",
+      "ask": "Make <code>entry</code> return one log line: the question, what AskMate decided, which model wrote it, whether the AI was resting, the time it took, and when.",
+      "gets": "the question, AskMate's reply dictionary, the time in milliseconds, and the moment it happened (<code>at</code>)",
+      "gives": "<code>{\"question\": ..., \"action\": \"answer\", \"model\": \"fake\", \"resting\": False, \"ms\": 12, \"at\": 1700000000.0}</code>",
+      "approach": [
+        "Build a dictionary with exactly these six keys: question, action, model, resting, ms, at.",
+        "Take <code>action</code>, <code>model</code> and <code>resting</code> from the reply dictionary.",
+        "Keep only the first 100 characters of the question: <code>question[:100]</code>. A log is not the place for a very long message.",
+        "Return it."
+      ],
+      "where": "<code>logbook.py</code>, the function <code>entry</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Six keys. Three come straight from the reply.",
+        "\"action\": reply[\"action\"], and the same for model and resting.",
+        "Nearly there:  return {\"question\": question[:100], \"action\": reply[\"action\"], \"model\": reply[\"model\"], \"resting\": reply[\"resting\"], \"ms\": ms, \"at\": ____}"
+      ],
+      "answer": {
+        "code": "def entry(question, reply, ms, at):\n    \"\"\"One line of the log, as a dictionary.\"\"\"\n    return {\"question\": question[:100], \"action\": reply[\"action\"], \"model\": reply[\"model\"], \"resting\": reply[\"resting\"], \"ms\": ms, \"at\": at}",
+        "why": "Each line keeps what you need to understand one reply later: what was asked, what AskMate decided, who wrote it, and how long it took. The question is cut to 100 characters so one long message cannot fill the log."
+      },
+      "examples": {
+        "call": "logbook:entry",
+        "cases": [
+          {
+            "show": "a normal reply, 12 ms",
+            "args": [
+              "Do you have Glory?",
+              {
+                "action": "answer",
+                "model": "fake",
+                "resting": false,
+                "answer": "Yes, we have Glory.",
+                "products": [
+                  "OPC 118"
+                ]
+              },
+              12,
+              1700000000.0
+            ],
+            "want": {
+              "question": "Do you have Glory?",
+              "action": "answer",
+              "model": "fake",
+              "resting": false,
+              "ms": 12,
+              "at": 1700000000.0
+            }
+          },
+          {
+            "show": "a 150-letter question",
+            "args": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              {
+                "action": "answer",
+                "model": "fake",
+                "resting": false,
+                "answer": "Yes, we have Glory.",
+                "products": [
+                  "OPC 118"
+                ]
+              },
+              5,
+              1.0
+            ],
+            "want": {
+              "question": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "action": "answer",
+              "model": "fake",
+              "resting": false,
+              "ms": 5,
+              "at": 1.0
+            }
+          }
+        ]
+      },
+      "well_done": "Every reply leaves a line in the log."
+    },
+    {
+      "id": "summary",
+      "kind": "write",
+      "title": "The owner's four numbers",
+      "pass": "examples",
+      "file": "logbook.py",
+      "at": 23,
+      "body": "<b>The problem.</b> A thousand log lines are too many to read. The owner wants four numbers.",
+      "ask": "Make <code>summary</code> count the questions, how many a real AI wrote, how many came while the AI was resting, and the average time.",
+      "gets": "a list of log lines from <code>entry</code>",
+      "gives": "<code>{\"questions\": 2, \"real_ai\": 1, \"resting\": 1, \"avg_ms\": 200}</code>",
+      "approach": [
+        "questions: how many lines there are.",
+        "real_ai: the lines whose model is not <code>fake</code>, <code>none</code> or <code>cache</code>.",
+        "resting: the lines whose resting is True.",
+        "avg_ms: the sum of all ms divided by the number of lines, rounded. With no lines, use 0 (dividing by 0 crashes)."
+      ],
+      "where": "<code>logbook.py</code>, the function <code>summary</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Three counts and one average, like the scorecard in Sprint 2.",
+        "sum(1 for e in entries if e[\"resting\"]) counts the resting ones.",
+        "Nearly there:  average = round(sum(e[\"ms\"] for e in entries) / len(entries)) if entries else ____"
+      ],
+      "answer": {
+        "code": "def summary(entries):\n    \"\"\"Four numbers for the owner: questions, how many a real AI wrote, how many while it rested, and the average time.\"\"\"\n    real = sum(1 for e in entries if e[\"model\"] not in (\"fake\", \"none\", \"cache\"))\n    resting = sum(1 for e in entries if e[\"resting\"])\n    average = round(sum(e[\"ms\"] for e in entries) / len(entries)) if entries else 0\n    return {\"questions\": len(entries), \"real_ai\": real, \"resting\": resting, \"avg_ms\": average}",
+        "why": "Four numbers tell the owner the whole story: how busy AskMate is, how much it uses the real AI, how often the AI was down, and how fast replies are. The if entries else 0 stops a crash on a quiet day."
+      },
+      "examples": {
+        "call": "logbook:summary",
+        "cases": [
+          {
+            "show": "a real-AI reply and a resting one",
+            "args": [
+              [
+                {
+                  "model": "openai/gpt-oss-20b",
+                  "resting": false,
+                  "ms": 300
+                },
+                {
+                  "model": "fake",
+                  "resting": true,
+                  "ms": 100
+                }
+              ]
+            ],
+            "want": {
+              "questions": 2,
+              "real_ai": 1,
+              "resting": 1,
+              "avg_ms": 200
+            }
+          },
+          {
+            "show": "a quiet day: no lines",
+            "args": [
+              []
+            ],
+            "want": {
+              "questions": 0,
+              "real_ai": 0,
+              "resting": 0,
+              "avg_ms": 0
+            }
+          }
+        ]
+      },
+      "well_done": "The owner sees today at a glance on /owner."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Log every reply and summarise it for the owner\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
