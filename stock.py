@@ -21,9 +21,15 @@ def quantity(code, branch):
 
 def branch_in(question):
     """The branch the question names, written the way BRANCHES writes it, like 'Madurai'. '' if it names none."""
+    q = question.lower()
+    for branch in BRANCHES:
+        if branch.lower() in q:
+            return branch
     return ""
 
 
 def stock_line(name, branch, qty):
     """The sentence a customer reads about stock."""
-    return ""
+    if qty > 0:
+        return f"Yes, {name} is in stock at our {branch} branch: {qty} left."
+    return f"Sorry, {name} is out of stock at our {branch} branch right now."
