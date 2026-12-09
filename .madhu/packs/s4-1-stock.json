@@ -1,0 +1,150 @@
+{
+  "code": "s4-1-stock",
+  "title": "Sprint 4, task 1: Is it in stock?",
+  "where": "Customers do not want to travel to a branch for nothing. Stock answers are what make an assistant useful.",
+  "watch": [
+    "stock.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "line-up",
+      "kind": "talk",
+      "title": "Customers ask about stock",
+      "body": "HomeShine has six branches. Before they travel, customers ask: <i>Is Glory in stock in Madurai?</i> Today AskMate only gives the price.<br>Stock for every product at every branch is in <code>data/stock.csv</code>, and <code>quantity()</code> in <code>stock.py</code> already reads it.<br><b>Do this.</b> Click the button."
+    },
+    {
+      "id": "branch",
+      "kind": "write",
+      "title": "Which branch does the customer mean?",
+      "pass": "examples",
+      "file": "stock.py",
+      "at": 22,
+      "body": "<b>The problem.</b> Customers write a branch any way: <code>Madurai</code>, <code>MADURAI</code>, <code>madurai</code>.",
+      "ask": "Make <code>branch_in</code> find the branch a question names, and give it back written the way <code>BRANCHES</code> writes it.",
+      "gets": "a question, like <code>\"Is Glory in stock in MADURAI?\"</code>",
+      "gives": "<code>\"Madurai\"</code>, or <code>\"\"</code> when no branch is named",
+      "approach": [
+        "Make the question small letters.",
+        "Go through <code>BRANCHES</code>. For each branch, check if its small-letter form is in the question.",
+        "When you find one, return the branch as <code>BRANCHES</code> writes it.",
+        "After the loop, return <code>\"\"</code>."
+      ],
+      "where": "<code>stock.py</code>, the function <code>branch_in</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Compare small letters with small letters, but give back the nicely written name.",
+        "Make the question small letters once, before the loop. In the loop, compare each branch in small letters, but give back the branch as BRANCHES writes it.",
+        "Nearly there:  if branch.lower() in q: return ____"
+      ],
+      "answer": {
+        "code": "def branch_in(question):\n    \"\"\"The branch the question names, written the way BRANCHES writes it, like 'Madurai'. '' if it names none.\"\"\"\n    q = question.lower()\n    for branch in BRANCHES:\n        if branch.lower() in q:\n            return branch\n    return \"\"",
+        "why": "Both sides are made small letters to compare, so any capital letters work. The branch is returned from BRANCHES, so the sentence always spells it well."
+      },
+      "well_done": "AskMate knows which branch a customer means.",
+      "examples": {
+        "call": "stock:branch_in",
+        "cases": [
+          {
+            "args": [
+              "Is Glory in stock in Madurai?"
+            ],
+            "want": "Madurai"
+          },
+          {
+            "args": [
+              "glanza in COIMBATORE"
+            ],
+            "want": "Coimbatore"
+          },
+          {
+            "args": [
+              "stock at tirunelveli please"
+            ],
+            "want": "Tirunelveli"
+          },
+          {
+            "args": [
+              "Do you have Glory?"
+            ],
+            "want": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "line",
+      "kind": "write",
+      "title": "Tell the customer",
+      "file": "stock.py",
+      "at": 27,
+      "goal": 11,
+      "body": "<b>The problem.</b> <code>stock_line</code> gives an empty sentence. <code>answer.py</code> already calls it with the product's name, the branch and the quantity.",
+      "ask": "Make <code>stock_line</code> write the stock sentence: how many are left, or that it is out of stock.",
+      "gets": "a name, a branch and a quantity, like <code>\"Glory\", \"Madurai\", 5</code>",
+      "gives": "<code>\"Yes, Glory is in stock at our Madurai branch: 5 left.\"</code>, or for 0: <code>\"Sorry, Glory is out of stock at our Salem branch right now.\"</code>",
+      "approach": [
+        "Two sentences, one for each case. Copy them exactly from the Try it table: customers are checked word for word.",
+        "If the quantity is more than 0, return the in-stock sentence, with the name, branch and quantity put in. An f-string does that.",
+        "Otherwise return the out-of-stock sentence."
+      ],
+      "where": "<code>stock.py</code>, the function <code>stock_line</code>.",
+      "done": "all 11 customers are happy.",
+      "hints": [
+        "One if, two f-strings.",
+        "f\"Yes, {name} is in stock at our {branch} branch: {qty} left.\"",
+        "Nearly there:  if qty > 0: return f\"Yes, {name} is in stock at our {branch} branch: {qty} left.\"  , else  return f\"Sorry, {name} is out of stock at our {____} branch right now.\""
+      ],
+      "answer": {
+        "code": "def stock_line(name, branch, qty):\n    \"\"\"The sentence a customer reads about stock.\"\"\"\n    if qty > 0:\n        return f\"Yes, {name} is in stock at our {branch} branch: {qty} left.\"\n    return f\"Sorry, {name} is out of stock at our {branch} branch right now.\"",
+        "why": "An f-string puts the name, branch and number straight into the sentence. The number comes from the stock file, so it is always the real one."
+      },
+      "examples": {
+        "call": "stock:stock_line",
+        "cases": [
+          {
+            "args": [
+              "Glory",
+              "Madurai",
+              5
+            ],
+            "want": "Yes, Glory is in stock at our Madurai branch: 5 left."
+          },
+          {
+            "args": [
+              "Glory",
+              "Salem",
+              0
+            ],
+            "want": "Sorry, Glory is out of stock at our Salem branch right now."
+          }
+        ]
+      },
+      "well_done": "Customers know before they travel."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Answer stock questions for every branch\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
