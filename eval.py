@@ -14,12 +14,22 @@ GOLD = Path(__file__).parent / "data" / "gold.json"
 
 def is_right(reply, want):
     """True when AskMate decided what the test question wants: the same action, and every product it should name."""
-    return False
+    return reply["action"] == want["action"] and set(want["products"]) <= set(reply["products"])
 
 
 def scorecard(results):
     """Three numbers from a list of results. Each result is {"want": ..., "reply": ..., "right": True or False}."""
-    return {"right_percent": 0, "honest_no_percent": 0, "confident_mistakes": 0}
+    total = len(results)
+    right = sum(1 for r in results if r["right"])
+    right_percent = round(right / total * 100) if total else 0
+
+    refuse_qs = [r for r in results if r["want"]["action"] == "refuse"]
+    refused = sum(1 for r in refuse_qs if r["reply"]["action"] == "refuse")
+    honest_no_percent = round(refused / len(refuse_qs) * 100) if refuse_qs else 100
+
+    confident_mistakes = sum(1 for r in results if r["reply"]["action"] == "answer" and not r["right"])
+
+    return {"right_percent": right_percent, "honest_no_percent": honest_no_percent, "confident_mistakes": confident_mistakes}
 
 
 def run(gold=None, products=None):
