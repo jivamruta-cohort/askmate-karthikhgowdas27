@@ -18,4 +18,4 @@ Confident mistakes: 1
 
 ## What I would fix next
 
-(Write two sentences here: which miss matters most to a customer, and how you would fix it.)
+(The miss that matters most is "Do you sell mirrors?", because it is AskMate's one confident mistake: it answered with the Sara Mirror kitchen sink (HMKS 104), so a customer would come to the shop for a mirror HomeShine does not sell. I would fix it by saying no unless every word the customer asked about matches the product, and by matching the customer's words against the product's name and category instead of its features (the sink only matched because its finish is called "Mirror"), so "kitchen chimney", "water purifier" and "mirrors" get an honest no instead of a guess.)
