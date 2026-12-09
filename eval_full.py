@@ -18,7 +18,11 @@ PLACEHOLDER = "(Write two sentences here: which miss matters most to a customer,
 
 def group_misses(results):
     """How many test questions AskMate missed, by what each one wanted, like {"answer": 1, "ask": 0, "refuse": 4}."""
-    return {"answer": 0, "ask": 0, "refuse": 0}
+    groups = {"answer": 0, "ask": 0, "refuse": 0}
+    for r in results:
+        if not r["right"]:
+            groups[r["want"]["action"]] += 1
+    return groups
 
 
 def _your_words(path):
