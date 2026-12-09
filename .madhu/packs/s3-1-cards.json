@@ -1,0 +1,284 @@
+{
+  "code": "s3-1-cards",
+  "title": "Sprint 3, task 1: Read the real catalogue",
+  "where": "Real data comes as PDFs, scans and spreadsheets. Turning it into clean rows is the first job of every data team.",
+  "watch": [
+    "pipeline.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "From 35 products to the whole catalogue",
+      "body": "So far AskMate knew 35 products. HomeShine's catalogue, <code>data/catalogue.pdf</code>, has about 250. Open it and look at a few pages.<br>Reading a PDF is hard: the text comes out in pieces. So each product's box on a page, its <b>card</b>, was cut out for you into <code>data/cards.json</code>, with its text <b>exactly</b> as the PDF gives it, mess and all.<br>In this task and the next, you turn every card into a clean product, in <code>pipeline.py</code>. From then on, <code>answer.py</code> uses the whole catalogue."
+    },
+    {
+      "id": "look",
+      "kind": "hunt",
+      "title": "Look at one card",
+      "body": "Open <code>data/cards.json</code>. Each card has a <code>title</code>, the <code>text</code> under it, and the <code>section</code> of the catalogue it is in. Look at the first card, <code>card-001</code>.",
+      "prompt": "What is the price on card-001, in rupees?",
+      "accept": [
+        "11500",
+        "11,500",
+        "₹ 11500",
+        "₹11500",
+        "rs 11500"
+      ],
+      "retry": "Find the ₹ sign in card-001's text."
+    },
+    {
+      "id": "line-up",
+      "kind": "talk",
+      "title": "Customers ask about the whole catalogue",
+      "body": "Right now <code>pipeline.py</code> cannot read a code or a price, so every card is thrown away, and AskMate knows nothing at all.<br><b>Do this.</b> Click the button and read what each customer wanted."
+    },
+    {
+      "id": "fix",
+      "kind": "write",
+      "title": "Put back the lost letters",
+      "pass": "examples",
+      "file": "pipeline.py",
+      "at": 29,
+      "body": "<b>The problem.</b> The PDF lost some pairs of letters. Where they were, the text has a strange character, shown as <code>\\u0000</code>: <code>Collec\\u0000on</code> was Collection. Search engines and customers never type that.",
+      "ask": "Make <code>fix_text</code> put the lost letters back, and tidy the spaces.",
+      "gets": "text from a card, like <code>\"Faucet Collec\\u0000on\"</code>",
+      "gives": "<code>\"Faucet Collection\"</code>. Words in <code>FIXES</code> become their fixed word: <code>\"Bu\\u0000on\"</code> becomes <code>\"button\"</code>.",
+      "approach": [
+        "Most lost pairs were \"ti\". A few words lost something else: those are already listed for you in <code>FIXES</code>, as broken word: fixed word.",
+        "Split the text into words with <code>split()</code>. It also drops extra spaces.",
+        "For each word: if its small-letter form is a key in <code>FIXES</code>, use the fixed word. Otherwise replace <code>LOST</code> with <code>\"ti\"</code>. <code>FIXES.get(word.lower(), ...)</code> does both in one go.",
+        "Join the words back with one space each, and return the text."
+      ],
+      "where": "<code>pipeline.py</code>, the function <code>fix_text</code>. <code>FIXES</code> and <code>LOST</code> are just above it.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Two kinds of words: the few listed in FIXES, and every other word, where the lost letters were ti.",
+        "get(key, default) on a dictionary gives the value for the key, or the default if the key is not there. Your default is the word with LOST replaced.",
+        "Nearly there:  return \" \".join(FIXES.get(word.lower(), word.replace(LOST, \"ti\")) for word in ____.split())"
+      ],
+      "answer": {
+        "code": "def fix_text(text):\n    \"\"\"Put back the letters the PDF lost: a word in FIXES becomes its fixed word, and any other lost letters are 'ti'.\"\"\"\n    return \" \".join(FIXES.get(word.lower(), word.replace(LOST, \"ti\")) for word in text.split())",
+        "why": "split() breaks the text into words and drops extra spaces. Each word is either a known exception, looked up in FIXES, or gets ti back. join puts the words together again with single spaces."
+      },
+      "well_done": "The lost letters are back.",
+      "examples": {
+        "call": "pipeline:fix_text",
+        "cases": [
+          {
+            "args": [
+              "Mini Fuso Faucet Collec\u0000on"
+            ],
+            "want": "Mini Fuso Faucet Collection"
+          },
+          {
+            "args": [
+              "Wallhung Moun\u0000ng Frame"
+            ],
+            "want": "Wallhung Mounting Frame"
+          },
+          {
+            "args": [
+              "Bu\u0000on A\u0000achment"
+            ],
+            "want": "button attachment"
+          },
+          {
+            "args": [
+              "Finish: Ma\u0000"
+            ],
+            "want": "Finish: matt"
+          },
+          {
+            "args": [
+              "Size:   675x340x650mm   White"
+            ],
+            "want": "Size: 675x340x650mm White"
+          }
+        ]
+      }
+    },
+    {
+      "id": "code",
+      "kind": "write",
+      "title": "Find each card's product code",
+      "pass": "examples",
+      "file": "pipeline.py",
+      "at": 34,
+      "body": "<b>The problem.</b> Most cards show their code in the title, like <code>AMAZE - OPC 109</code>. Kitchen sinks hide it in the text: <code>Model No. SSKS 129</code>. Some cards have no code at all.",
+      "ask": "Make <code>code_of</code> find a card's product code, cleaned the way your Sprint 1 <code>clean_code</code> does it.",
+      "gets": "a card, like <code>{\"title\": \"PLATO\", \"text\": \"Model No. SSKS 129 Price\"}</code>",
+      "gives": "<code>\"SSKS 129\"</code>, or <code>\"\"</code> when the card has no code",
+      "approach": [
+        "<code>CODE</code> at the top of the file is a pattern for a code. <code>CODE.search(text)</code> gives the first match, or None.",
+        "Search the title first. Only if that finds nothing, search the text. <code>a or b</code> gives b when a is None.",
+        "A match has two groups: <code>.group(1)</code> is the letters, <code>.group(2)</code> the digits. Join them and pass them through <code>clean_code</code>.",
+        "If nothing was found anywhere, return <code>\"\"</code>."
+      ],
+      "where": "<code>pipeline.py</code>, the function <code>code_of</code>. <code>clean_code</code> is imported from your catalogue.py.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Two places to look, in order: the title, then the text.",
+        "Search the title with CODE.search. If that gives None, search the text instead: the or operator picks the second when the first is None.",
+        "Nearly there:  return clean_code(found.group(1) + found.group(____)) if found else \"\""
+      ],
+      "answer": {
+        "code": "def code_of(card):\n    \"\"\"The product's code, like 'OPC 109': from the title if it has one, otherwise from the card's text. '' if none.\"\"\"\n    found = CODE.search(card[\"title\"]) or CODE.search(card[\"text\"])\n    return clean_code(found.group(1) + found.group(2)) if found else \"\"",
+        "why": "The title is the most reliable place, so it is searched first. The text is the backup, for kitchen sinks. clean_code makes the code look exactly like the codes customers type and the ones AskMate compares."
+      },
+      "well_done": "Every card with a code now has it, cleaned.",
+      "examples": {
+        "call": "pipeline:code_of",
+        "cases": [
+          {
+            "show": "title AMAZE - OPC 109",
+            "args": [
+              {
+                "title": "AMAZE - OPC 109",
+                "text": "Size: 675x340x650mm White"
+              }
+            ],
+            "want": "OPC 109"
+          },
+          {
+            "show": "title PLATO, code in the text",
+            "args": [
+              {
+                "title": "PLATO",
+                "text": "Model No. SSKS 129 Price\nSize: 18x16x8 inch"
+              }
+            ],
+            "want": "SSKS 129"
+          },
+          {
+            "show": "title PRI 108",
+            "args": [
+              {
+                "title": "PRI 108",
+                "text": "₹ 6080\nSingle Lever Basin Mixer"
+              }
+            ],
+            "want": "PRI 108"
+          },
+          {
+            "show": "title NEW TITANIC, no code",
+            "args": [
+              {
+                "title": "NEW TITANIC",
+                "text": "Size: 600x360x120mm White"
+              }
+            ],
+            "want": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "price",
+      "kind": "write",
+      "title": "Find each card's price",
+      "pass": "examples",
+      "file": "pipeline.py",
+      "at": 39,
+      "body": "<b>The problem.</b> A card can show several numbers: sizes, part prices, a total. The real price is the first one with a ₹ in front of it. Some cards show no ₹ price at all.",
+      "ask": "Make <code>price_of</code> give the first ₹ price on a card, as a whole number.",
+      "gets": "a card, like <code>{\"title\": \"LEO PAN - ORP 123\", \"text\": \"3950\\nP Trap 295\\nTotal ₹ 4245\"}</code>",
+      "gives": "<code>4245</code>, or <code>0</code> when there is no ₹ price",
+      "approach": [
+        "<code>PRICE</code> is a pattern for a ₹ price. Search the title and the text together: join them with a space.",
+        "If there is a match, <code>.group(1)</code> is its digits, maybe with a comma.",
+        "Remove the comma and turn it into a number with <code>int()</code>, like in Sprint 1.",
+        "No match: return 0."
+      ],
+      "where": "<code>pipeline.py</code>, the function <code>price_of</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Only numbers with a ₹ count. The pattern already knows that: you just search, and read the match.",
+        "Glue the title and the text together with a space between, and search that with PRICE. Then int() of group 1, without its commas.",
+        "Nearly there:  return int(found.group(1).replace(\",\", ____)) if found else 0"
+      ],
+      "answer": {
+        "code": "def price_of(card):\n    \"\"\"The first price on the card, in rupees, like 11500. 0 if the card shows no price.\"\"\"\n    found = PRICE.search(card[\"title\"] + \" \" + card[\"text\"])\n    return int(found.group(1).replace(\",\", \"\")) if found else 0",
+        "why": "Only numbers after a ₹ are prices, so sizes and part prices are skipped. The first ₹ price on a card is its main price, or the total for a set. 0 means no price, and the next task rejects that card with a reason."
+      },
+      "well_done": "Every card with a price now has it, as a number.",
+      "examples": {
+        "call": "pipeline:price_of",
+        "cases": [
+          {
+            "show": "AMAZE: ₹ 11500",
+            "args": [
+              {
+                "title": "AMAZE - OPC 109",
+                "text": "Size: 675x340x650mm White\nS Trap - 225mm ₹ 11500"
+              }
+            ],
+            "want": 11500
+          },
+          {
+            "show": "LEO PAN: parts, then a total",
+            "args": [
+              {
+                "title": "LEO PAN - ORP 123",
+                "text": "White\nSize: 680x400x620mm 3950\nP Trap 295\nTotal ₹ 4245"
+              }
+            ],
+            "want": 4245
+          },
+          {
+            "show": "a price with a comma",
+            "args": [
+              {
+                "title": "PRI 108",
+                "text": "₹ 6,080\nSingle Lever Basin Mixer"
+              }
+            ],
+            "want": 6080
+          },
+          {
+            "show": "ICON: no ₹ price",
+            "args": [
+              {
+                "title": "ICON",
+                "text": "Size: 505x410x480mm\nTotal : 4350"
+              }
+            ],
+            "want": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "run",
+      "kind": "say",
+      "title": "Read the whole catalogue",
+      "body": "Type the command below. It reads every card and prints how many became products, and why each other card was rejected. A card with no code or no price cannot be a product.",
+      "cmd": "python pipeline.py"
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Read codes and prices from the whole catalogue\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
