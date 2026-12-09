@@ -29,17 +29,23 @@ def load_cards(path=CARDS):
 
 def fix_text(text):
     """Put back the letters the PDF lost: a word in FIXES becomes its fixed word, and any other lost letters are 'ti'."""
-    return text
-
+    return " ".join(FIXES.get(word.lower(), word.replace(LOST, "ti")) for word in text.split())
 
 def code_of(card):
     """The product's code, like 'OPC 109': from the title if it has one, otherwise from the card's text. '' if none."""
-    return ""
+    match = CODE.search(card["title"]) or CODE.search(card.get("text", ""))
+    if not match:
+        return ""
+    return clean_code(match.group(1) + " " + match.group(2))
 
 
 def price_of(card):
     """The first price on the card, in rupees, like 11500. 0 if the card shows no price."""
-    return 0
+    match = PRICE.search(card["title"] + " " + card.get("text", ""))
+    if not match:
+        return 0
+    digits = match.group(1).replace(",", "")
+    return int(digits) if digits else 0
 
 
 def name_of(card):
