@@ -10,12 +10,15 @@ _saved = {}
 
 def key_for(question):
     """The same question, however it is typed, gives the same key: 'Do you have Glory?' and 'do you have glory' match."""
-    return question
+    text = question.lower()
+    for ch in "?!.,":
+        text = text.replace(ch, " ")
+    return " ".join(text.split())
 
 
 def fresh(saved_at, now, ttl=TTL):
     """True while a saved sentence is younger than ttl seconds."""
-    return False
+    return now - saved_at < ttl
 
 
 def get(key):
