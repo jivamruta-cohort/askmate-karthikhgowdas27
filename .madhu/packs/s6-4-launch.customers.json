@@ -1,0 +1,88 @@
+[
+ {
+  "name": "Anil",
+  "ask": "PRI 108",
+  "wanted": "The Prime single lever basin mixer, ₹6,080",
+  "want": {
+   "must": [
+    "6,080"
+   ],
+   "action": "answer",
+   "products": [
+    "PRI 108"
+   ]
+  }
+ },
+ {
+  "name": "Bhavna",
+  "ask": "Do you have the Glory toilet?",
+  "wanted": "Glory, ₹14,000",
+  "want": {
+   "must": [
+    "14,000"
+   ],
+   "action": "answer",
+   "products": [
+    "OPC 118"
+   ]
+  }
+ },
+ {
+  "name": "Chetan",
+  "ask": "Plato kitchen sink",
+  "wanted": "Plato, ₹2,350: its code is in the card's text, not its title",
+  "want": {
+   "must": [
+    "2,350"
+   ],
+   "action": "answer",
+   "products": [
+    "SSKS 129"
+   ]
+  }
+ },
+ {
+  "name": "Harish",
+  "ask": "Do you sell paint?",
+  "wanted": "An honest no",
+  "want": {
+   "must": [
+    "sorry"
+   ],
+   "action": "refuse"
+  }
+ },
+ {
+  "name": "Irfan",
+  "ask": "TCB 103",
+  "wanted": "One product: two cards print TCB 103, and the first card wins",
+  "want": {
+   "action": "answer",
+   "products": [
+    "TCB 103"
+   ]
+  }
+ },
+ {
+  "name": "Pooja",
+  "ask": "glanzza toilet",
+  "wanted": "Glanza, even with the typo",
+  "want": {
+   "action": "answer",
+   "products": [
+    "OPC 186"
+   ]
+  }
+ },
+ {
+  "name": "Usha",
+  "ask": "16 x 12 wash basin",
+  "wanted": "Cute: the size still finds it on the whole catalogue",
+  "want": {
+   "action": "answer",
+   "products": [
+    "WBSN 284"
+   ]
+  }
+ }
+]

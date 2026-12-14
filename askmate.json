@@ -1,4 +1,5 @@
 {
   "name": "Shiny",
-  "greeting": "Hello! I am Shiny, HomeShine's helper. Ask me about toilets, wash basins, kitchen sinks and taps."
+  "greeting": "Hello! I am Shiny, HomeShine's helper. Ask me about toilets, wash basins, kitchen sinks and taps.",
+  "suggestions": ["Do you have the Glory toilet?", "18 by 14 basin", "Is Glory in stock in Madurai?"]
 }
