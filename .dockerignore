@@ -1,0 +1,6 @@
+.env
+.venv/
+.git/
+__pycache__/
+.madhu/token
+.madhu/state.json
