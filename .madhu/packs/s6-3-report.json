@@ -1,0 +1,89 @@
+{
+  "code": "s6-3-report",
+  "title": "Sprint 6, task 3: Your one-page report",
+  "where": "Engineers write down what they built and what it achieved. This page is what you show in an interview.",
+  "watch": [
+    "REPORT.md"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "One page that proves your work",
+      "body": "Anyone can say they built a chatbot. You can show what it does, with numbers, and explain a hard problem you solved. That is your report: one page, in <code>REPORT.md</code>.<br>Run <code>python eval.py</code>, <code>python eval_full.py</code> and <code>python speedtest.py</code> first, and have your numbers ready."
+    },
+    {
+      "id": "report",
+      "kind": "write",
+      "title": "Write your report",
+      "pass": "examples",
+      "file": "REPORT.md",
+      "at": 1,
+      "body": "<b>The problem.</b> <code>REPORT.md</code> has headings and lines in brackets. The Try it table runs <code>reportcheck</code>, which lists what is still missing. It checks that you wrote, not how well: your mentor reads it.",
+      "ask": "Fill in every section of <code>REPORT.md</code> in your own words, with your live address and your real numbers.",
+      "gets": "your numbers from eval.py, eval_full.py and speedtest.py, and your live address",
+      "gives": "a one-page report. The Try it table shows <code>[]</code> when nothing is missing.",
+      "approach": [
+        "Replace each line in brackets. Keep the four <code>##</code> headings exactly as they are.",
+        "My numbers: your right-answer and honest-no percentages, confident mistakes, and p50 and p95.",
+        "What was hardest: one real problem, what you tried, and what worked. Short and honest is best.",
+        "Write at least 15 words under each heading. Save, and read the Try it table."
+      ],
+      "where": "<code>REPORT.md</code>, the whole file.",
+      "done": "the Try it table shows an empty list.",
+      "hints": [
+        "The table names the next thing missing. Do one section at a time.",
+        "Every bracket line must go, and every heading needs 15 words or more under it.",
+        "Nearly there: My live app: https://____.onrender.com, and two percentages like 88% under My numbers"
+      ],
+      "answer": {
+        "code": "# AskMate: my report\n\nMy live app: https://shiny-askmate.onrender.com\n\n## What AskMate does\nAskMate answers HomeShine's customers from the real catalogue of 224 products. It finds the product a customer means,\nasks which one when several match, and says an honest no for things HomeShine does not sell. A real AI words the replies,\nbut code decides every fact and checks the AI's sentence.\n\n## My numbers\nOn my 30 test questions AskMate gets 100% right, with 100% honest no and 0 confident mistakes. On the 40 questions about\nthe whole catalogue it gets 88% right. Speed on my laptop: p50 is 2 ms and p95 is 4 ms, without the AI.\n\n## What was hardest, and how I solved it\nReading the PDF catalogue was hardest. Some words had lost letters, two products shared one code, and taps had no name in\ntheir title. I put the lost letters back with a small table, kept the first card for each code with a reason for every\nreject, and took tap names from the lines under the price.\n\n## What I would build next\nI would make AskMate say an honest no when a customer's main word names a kind of product we do not sell, like mirrors.\nThen I would answer stock questions for every branch at once.",
+        "why": "This is one example. Yours must use your own numbers and your own hardest problem: your mentor reads it, and it is what you will talk about in interviews."
+      },
+      "examples": {
+        "call": "reportcheck:problems",
+        "cases": [
+          {
+            "show": "your REPORT.md",
+            "args": [
+              "REPORT.md"
+            ],
+            "want": []
+          }
+        ]
+      },
+      "well_done": "Your report is written."
+    },
+    {
+      "id": "read",
+      "kind": "say",
+      "title": "Read it aloud",
+      "body": "Read your report aloud once, to a friend or to yourself. Anything that sounds unclear, fix it. You will use these exact words in your panel demo."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Write my AskMate report\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
