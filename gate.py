@@ -12,7 +12,11 @@ BASELINE = Path(__file__).parent / "baseline.json"
 
 def verdict(before, after):
     """'pass', or 'fail: ' and the reason, when right answers fell by more than 2 points or confident mistakes rose."""
-    return ""
+    if before["right_percent"] - after["right_percent"] > 2:
+        return f"fail: right answers fell from {before['right_percent']}% to {after['right_percent']}%"
+    if after["confident_mistakes"] > before["confident_mistakes"]:
+        return f"fail: confident mistakes rose from {before['confident_mistakes']} to {after['confident_mistakes']}"
+    return "pass"
 
 
 def current():
