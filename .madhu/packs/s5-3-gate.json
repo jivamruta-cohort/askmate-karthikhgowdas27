@@ -1,0 +1,153 @@
+{
+  "code": "s5-3-gate",
+  "title": "Sprint 5, task 3: Never get worse",
+  "where": "A quality gate in CI is how AI teams ship every day without breaking what worked yesterday.",
+  "watch": [
+    "gate.py"
+  ],
+  "next": "Go back to the portal. Your checks are running.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "A change that makes things worse",
+      "body": "Every change you make could break something that worked. Your test set from Sprint 2 shows it, but only if someone runs it and reads the numbers.<br>A <b>quality gate</b> does that for you, on every pull request. It compares the numbers saved in <code>baseline.json</code> with the numbers after your change, and fails the checks if AskMate got worse. Then a worse change cannot be merged."
+    },
+    {
+      "id": "verdict",
+      "kind": "write",
+      "title": "Pass or fail?",
+      "pass": "examples",
+      "file": "gate.py",
+      "at": 14,
+      "body": "<b>The problem.</b> <code>verdict</code> gives an empty answer, so the gate can never fail.",
+      "ask": "Make <code>verdict</code> say <code>fail</code> with the reason when right answers fell by more than 2 points, or confident mistakes rose. Otherwise <code>pass</code>.",
+      "gets": "the numbers before and after, like <code>{\"right_percent\": 90, \"confident_mistakes\": 0, ...}</code>",
+      "gives": "<code>\"pass\"</code>, or <code>\"fail: right answers fell from 90% to 85%\"</code>, or <code>\"fail: confident mistakes rose from 0 to 1\"</code>",
+      "approach": [
+        "A drop of 2 points or less is allowed: a test set always wobbles a little. More than that is a real drop: fail with the right-answers reason.",
+        "Any rise in confident mistakes fails: they are the worst kind. Use the mistakes reason.",
+        "Write each reason exactly as in the Try it table, with an f-string.",
+        "Otherwise return <code>\"pass\"</code>."
+      ],
+      "where": "<code>gate.py</code>, the function <code>verdict</code>.",
+      "done": "every row of the Try it table is green.",
+      "hints": [
+        "Two checks, each with its own reason, then pass.",
+        "First compare the right-answer percentages: after must not be lower than before minus 2. Then compare the confident mistakes. Each check returns its own reason.",
+        "Nearly there:  if after[\"confident_mistakes\"] > before[\"confident_mistakes\"]: return f\"fail: confident mistakes rose from {before['confident_mistakes']} to {after['____']}\""
+      ],
+      "answer": {
+        "code": "def verdict(before, after):\n    \"\"\"'pass', or 'fail: ' and the reason, when right answers fell by more than 2 points or confident mistakes rose.\"\"\"\n    if after[\"right_percent\"] < before[\"right_percent\"] - 2:\n        return f\"fail: right answers fell from {before['right_percent']}% to {after['right_percent']}%\"\n    if after[\"confident_mistakes\"] > before[\"confident_mistakes\"]:\n        return f\"fail: confident mistakes rose from {before['confident_mistakes']} to {after['confident_mistakes']}\"\n    return \"pass\"",
+        "why": "A small drop is allowed, because test sets wobble. A confident mistake is never allowed to grow, because it is the error that hurts customers most. The reason says exactly what got worse, so whoever reads the failed check knows what to fix."
+      },
+      "examples": {
+        "call": "gate:verdict",
+        "cases": [
+          {
+            "show": "the same numbers",
+            "args": [
+              {
+                "right_percent": 90,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              },
+              {
+                "right_percent": 90,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              }
+            ],
+            "want": "pass"
+          },
+          {
+            "show": "down 2 points",
+            "args": [
+              {
+                "right_percent": 90,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              },
+              {
+                "right_percent": 88,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              }
+            ],
+            "want": "pass"
+          },
+          {
+            "show": "down 5 points",
+            "args": [
+              {
+                "right_percent": 90,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              },
+              {
+                "right_percent": 85,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              }
+            ],
+            "want": "fail: right answers fell from 90% to 85%"
+          },
+          {
+            "show": "one more confident mistake",
+            "args": [
+              {
+                "right_percent": 90,
+                "honest_no_percent": 100,
+                "confident_mistakes": 0
+              },
+              {
+                "right_percent": 90,
+                "honest_no_percent": 100,
+                "confident_mistakes": 1
+              }
+            ],
+            "want": "fail: confident mistakes rose from 0 to 1"
+          }
+        ]
+      },
+      "well_done": "The gate can say no."
+    },
+    {
+      "id": "save",
+      "kind": "say",
+      "title": "Save your baseline",
+      "body": "Type the command below. It measures AskMate now and saves the numbers in <code>baseline.json</code>. Commit that file: it is the line your future changes must not fall below. After a real improvement, save again.",
+      "cmd": "python gate.py save"
+    },
+    {
+      "id": "check",
+      "kind": "say",
+      "title": "Try the gate",
+      "body": "Run <code>python gate.py</code>: it says pass. Now break something on purpose: in <code>search.py</code>, change <code>if best == 0:</code> to <code>if best == 9:</code> and run <code>python gate.py</code> again. It fails, with the reason. Put the line back and save."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Add a quality gate that blocks worse answers\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
