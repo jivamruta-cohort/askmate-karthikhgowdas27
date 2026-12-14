@@ -9,4 +9,5 @@ MAX = 300           # longer than any real question
 
 def clean_question(text):
     """No invisible characters, single spaces, no spaces at the ends, and at most MAX characters."""
-    return text
+    kept = "".join(c if c.isprintable() else " " if c.isspace() else "" for c in text)
+    return " ".join(kept.split())[:MAX]
