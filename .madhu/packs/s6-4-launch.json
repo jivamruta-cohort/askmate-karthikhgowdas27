@@ -1,0 +1,93 @@
+{
+  "code": "s6-4-launch",
+  "title": "Sprint 6, task 4: Launch day",
+  "where": "This is your launch. A live product, your own numbers, and a demo: that is what you take into every interview.",
+  "watch": [
+    "askmate.json"
+  ],
+  "next": "Go back to the portal. After your checks, your mentor reviews your launch.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "Launch day",
+      "body": "Today AskMate is launched. A new visitor does not know what to ask, so your chat page will show three questions they can tap. Choose three that show AskMate at its best: a product, a which-one question, a stock question.<br>Then you check your live app, and demo it to a panel."
+    },
+    {
+      "id": "suggest",
+      "kind": "write",
+      "title": "Three questions for new visitors",
+      "pass": "examples",
+      "file": "askmate.json",
+      "at": 3,
+      "body": "<b>The problem.</b> A new visitor sees an empty box. <code>askmate.json</code> needs a list of three suggested questions, and the chat page shows them as buttons.",
+      "ask": "Add <code>\"suggestions\"</code> to <code>askmate.json</code>: a list of exactly three questions that AskMate answers well.",
+      "gets": "your <code>askmate.json</code>, with your name and greeting",
+      "gives": "the same file with a third key: <code>\"suggestions\": [\"...\", \"...\", \"...\"]</code>. The Try it table shows <code>[]</code> when it is right.",
+      "approach": [
+        "Keep your own <code>name</code> and <code>greeting</code>.",
+        "Add a comma after the greeting line, then <code>\"suggestions\":</code> and a list of three questions in double quotes.",
+        "Choose questions AskMate answers: try each one in the chat first.",
+        "Save, and read the Try it table."
+      ],
+      "where": "<code>askmate.json</code>. Keep the double quotes, and the commas between items.",
+      "done": "the Try it table shows an empty list.",
+      "hints": [
+        "A JSON list is like a Python list: square brackets, double quotes, commas.",
+        "\"suggestions\": [\"Do you have a rimless toilet?\", \"kitchen sink under 3000\", \"Is Glory in stock in Madurai?\"]",
+        "Nearly there: add a comma after your greeting line, then  \"suggestions\": [\"...\", \"...\", \"____\"]"
+      ],
+      "answer": {
+        "code": "{\n  \"name\": \"Shiny\",\n  \"greeting\": \"Hello! I am Shiny, HomeShine's helper. Ask me about toilets, wash basins, kitchen sinks and taps.\",\n  \"suggestions\": [\n    \"Do you have a rimless toilet?\",\n    \"kitchen sink under 3000\",\n    \"Is Glory in stock in Madurai?\"\n  ]\n}",
+        "why": "This example uses the name Shiny: keep your own name and greeting, and add the suggestions list. Each question shows a different strength: a product type, a budget, and stock."
+      },
+      "examples": {
+        "call": "launch:problems",
+        "cases": [
+          {
+            "show": "your askmate.json",
+            "args": [],
+            "want": []
+          }
+        ]
+      },
+      "well_done": "New visitors know what to ask."
+    },
+    {
+      "id": "live",
+      "kind": "say",
+      "title": "Check your live app",
+      "body": "Merge this task, wait about 3 minutes for Render, then open your live app on your phone. Tap each suggestion. Check the portal's <b>Your live app</b> page: it must say Online. Merging is the last step of this task, after your mentor approves."
+    },
+    {
+      "id": "demo",
+      "kind": "say",
+      "title": "Prepare your demo",
+      "body": "Your panel demo is 7 minutes, on your live app:<br>1. One minute: what AskMate does, for whom.<br>2. Three minutes: show it. A product, a which-one question, a typo, a trick it refuses, a stock question.<br>3. Two minutes: your numbers and your hardest problem, from REPORT.md.<br>4. One minute: what you would build next.<br>Then the panel asks you three questions you have not seen. Practise once with your squad. Open your app 5 minutes before: free apps take a minute to wake up."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Launch AskMate\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
