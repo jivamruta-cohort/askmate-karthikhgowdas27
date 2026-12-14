@@ -1,0 +1,89 @@
+{
+  "code": "s5-4-docker",
+  "title": "Sprint 5, task 4: Package AskMate in a container",
+  "where": "Containers are how almost every company ships software. A Dockerfile is a skill you will use in every job.",
+  "watch": [
+    "Dockerfile"
+  ],
+  "next": "Go back to the portal. After your checks, your mentor reviews this one.",
+  "line": {
+    "setup": {
+      "call": "pipeline:load_all",
+      "args": []
+    },
+    "call": "answer:reply",
+    "customers": []
+  },
+  "steps": [
+    {
+      "id": "why",
+      "kind": "say",
+      "title": "It works on my laptop",
+      "body": "Your app runs on your laptop and on Render because both have the right Python and packages. A new server might not. A <b>container</b> packs AskMate with everything it needs, so it runs the same everywhere.<br>A <code>Dockerfile</code> is the recipe: one instruction per line, run from top to bottom. <code>.dockerignore</code> (given) keeps your <code>.env</code> and keys out of the container."
+    },
+    {
+      "id": "dockerfile",
+      "kind": "write",
+      "title": "Write the Dockerfile",
+      "pass": "examples",
+      "file": "Dockerfile",
+      "at": 1,
+      "body": "<b>The problem.</b> The <code>Dockerfile</code> has only a comment. The Try it table runs <code>dockercheck</code>, which reads your file like a reviewer and lists what is missing.",
+      "ask": "Write a Dockerfile that installs AskMate's packages, copies its code, runs as a user that is not root, and starts uvicorn on Render's port.",
+      "gets": "your app's folder",
+      "gives": "a container that starts AskMate. The Try it table shows <code>[]</code> (no problems) when it is right.",
+      "approach": [
+        "<code>FROM python:3.12-slim</code>, then <code>WORKDIR /app</code>.",
+        "Copy <code>requirements.txt</code> first and install with <code>RUN pip install --no-cache-dir -r requirements.txt</code>. Packages change rarely, so Docker can reuse this step.",
+        "Then <code>COPY . .</code>, add a user with <code>RUN useradd --create-home askmate</code>, and switch to it with <code>USER askmate</code>.",
+        "Last: <code>CMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}</code>. Render gives the port in PORT."
+      ],
+      "where": "<code>Dockerfile</code>, the whole file. One instruction per line.",
+      "done": "the Try it table shows an empty list.",
+      "hints": [
+        "Read the Try it table: it says the next thing missing. Add one line at a time.",
+        "The order matters: FROM, WORKDIR, COPY requirements.txt, RUN pip install, COPY . ., USER, CMD.",
+        "Nearly there: the last line is  CMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-____}"
+      ],
+      "answer": {
+        "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home askmate\nUSER askmate\nCMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}",
+        "why": "Each line is one step of building the container. The packages are installed before the code is copied, so changing your code does not reinstall them. A user that is not root means a break-in cannot take over the container."
+      },
+      "examples": {
+        "call": "dockercheck:problems",
+        "cases": [
+          {
+            "show": "your Dockerfile",
+            "args": [
+              "Dockerfile"
+            ],
+            "want": []
+          }
+        ]
+      },
+      "well_done": "AskMate is ready to ship in a container."
+    },
+    {
+      "id": "render",
+      "kind": "say",
+      "title": "Optional: run it on Render with Docker",
+      "body": "Render can build your Dockerfile instead of using Python directly. In your service's Settings, change <b>Language</b> to Docker and save. If the deploy fails, read the Logs, or switch back to Python 3: your app works either way. Your mentor reviews this task."
+    },
+    {
+      "id": "commit",
+      "kind": "git",
+      "git": "committed",
+      "title": "Commit your change",
+      "body": "Type these in your second terminal:",
+      "cmd": "git add .\ngit commit -m \"Package AskMate in a container\""
+    },
+    {
+      "id": "push",
+      "kind": "git",
+      "git": "pushed",
+      "title": "Send it to GitHub",
+      "body": "Push, and your checks start on GitHub.",
+      "cmd": "git push"
+    }
+  ]
+}
